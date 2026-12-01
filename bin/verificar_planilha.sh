@@ -1,6 +1,6 @@
 #!/bin/bash
 # Lista o "Valor Ajuste" (aba Ajuste) de cada planilha gerada pelo Prometheus.
-# Uso: ./verificar_planilha.sh [pasta]   (padrão: pasta atual)
+# Uso: bin/verificar_planilha.sh [pasta]   (padrão: pasta atual)
 # Requer ssconvert (pacote gnumeric) para recalcular as fórmulas.
 IFS=$'\n'
 

@@ -46,17 +46,18 @@ prometheus/
 │   ├── build.xml            # build com Ant: número de build, versão, mvn install, cópia do jar
 │   ├── build.properties     # versão (app.version) e pasta de destino do jar (/projetos/lib)
 │   └── build.number         # contador de builds (atualizado pelo Ant)
+├── bin/
+│   ├── gerar_planilha.sh    # execução no Linux (perfil local) e lista dos valores de ajuste
+│   ├── gerar_planilhas.bat  # execução no Windows (perfil prd)
+│   ├── verificar_planilha.sh # lista o "Valor Ajuste" das planilhas SIGCT_*.xlsx de uma pasta (usa ssconvert)
+│   └── executar_ajuste.sh   # simula (com rollback) a remoção/recálculo do ajuste ágil de uma equipe
 ├── commit                   # script: pull + commit dos arquivos rastreados + push ("./commit 'msg'")
-├── gerar_planilha.sh        # execução no Linux (perfil local) e lista dos valores de ajuste
-├── gerar_planilhas.bat      # execução no Windows (perfil prd)
-├── verificar_planilha.sh    # lista o "Valor Ajuste" das planilhas SIGCT_*.xlsx de uma pasta (usa ssconvert)
 ├── estudos.sql, template.sql            # consultas SQL de apoio (rascunhos)
 ├── Template_Memoria_Calculo_Demanda.xlsx # modelo manual da memória de cálculo de demanda
 └── prometheus-core/         # o gerador (único módulo Maven)
     ├── equipes.txt          # equipes a processar (uma por linha, # comenta)
     ├── contratos.txt        # contratos a processar (todas as equipes do contrato)
     ├── demandas.txt         # demandas a processar (RelatorioDemanda)
-    ├── executar_ajuste.sh   # simula (com rollback) a remoção/recálculo do ajuste ágil de uma equipe
     ├── src/main/java/org/prometheus/
     │   ├── relatorios/      # RelatorioEquipe (main), RelatorioDemanda e as abas da planilha
     │   ├── indicador/       # cálculo dos indicadores de qualidade
@@ -102,7 +103,7 @@ O perfil é escolhido com `-Dspring.profiles.active=<perfil>`. Sem essa opção,
 | `local` (padrão) | `gctprd01@localhost` | Banco de **desenvolvimento**, apesar do "prd" no nome |
 | `des` | `sigctdes@sctdedadlx0012.df.caixa` | Desenvolvimento CAIXA |
 | `tqs` | `sigcttqs@sctdedadlx0015.df.caixa` | Testes CAIXA |
-| `prd` | `sigctdes@sctdedadlx0012.df.caixa` | Usado pelo `gerar_planilhas.bat`. Hoje aponta para o mesmo banco do `des` |
+| `prd` | `sigctdes@sctdedadlx0012.df.caixa` | Usado pelo `bin/gerar_planilhas.bat`. Hoje aponta para o mesmo banco do `des` |
 
 Ao iniciar, o log mostra a conexão em uso:
 
@@ -154,7 +155,7 @@ BRE202500155
 ```
 O `contratos.txt` funciona igual, mas recebe o código do contrato (ex.: `08663/2018`) e processa todas as equipes dele.
 
-**Scripts prontos:** `gerar_planilha.sh` (Linux) e `gerar_planilhas.bat` (Windows). Os dois verificam se `PROMETHEUS_DB_PASSWORD` está definida.
+**Scripts prontos** (pasta `bin/`): `bin/gerar_planilha.sh` (Linux) e `bin/gerar_planilhas.bat` (Windows). Os dois verificam se `PROMETHEUS_DB_PASSWORD` está definida.
 
 ### Resumo da execução
 
@@ -302,6 +303,7 @@ A versão 2.5 (branch `feature/2.5`) não mudou nenhuma regra de cálculo. Para 
   - a recriação da tag de versão foi corrigida.
 - `verificar_planilha.sh` agora procura as planilhas pelo nome atual (`SIGCT_*.xlsx`).
 - A versão do Ant foi atualizada para 2.5.
+- Scripts de execução (`gerar_planilha.sh`, `gerar_planilhas.bat`, `verificar_planilha.sh`, `executar_ajuste.sh`) reunidos em `bin/`; script de build e arquivos do Ant em `build/`.
 
 ## Pendências
 

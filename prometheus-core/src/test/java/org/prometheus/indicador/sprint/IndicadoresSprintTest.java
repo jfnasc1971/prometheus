@@ -89,6 +89,15 @@ class IndicadoresSprintTest {
 	}
 
 	@Test
+	void ieqpr_diasTrabalhadosReferenciaCelulas() {
+		ieqpr("100", "10", "5", "5", "1.5", "2");
+		// linhas: 0 título, 1 tamanho, 2 dias, 3 extras, 4 ausências, 5 membros, 6 dias trabalhados
+		XSSFCell diasTrabalhados = ctx.getSheet().getRow(6).getCell(12);
+		assertEquals("M3+(M4/M6)", diasTrabalhados.getCellFormula());
+		assertEquals(11.0, numero(diasTrabalhados), DELTA);
+	}
+
+	@Test
 	void ieqpr_limitadoAoMaximo() {
 		assertEquals(1.2, numero(ieqpr("100", "10", "5", "5", "1.5", "1.2")), DELTA);
 	}

@@ -75,7 +75,7 @@ public class IndicadorSprintIEQPR extends Indicador {
 		XSSFSheetUtils.setCellFormula(cellQtDiasTrabalhados, String.format("%s+(%s/%s)", //
 				cellQtDiasSprint.getReference(), //
 				cellQtExtrasSprint.getReference(), //
-				cellQtMembrosSprint), //
+				cellQtMembrosSprint.getReference()), //
 				CellStylesEnum.DECIMAL5);
 
 		row = context.nextRow();

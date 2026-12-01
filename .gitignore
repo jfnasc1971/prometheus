@@ -49,3 +49,6 @@ Servers/
 
 # Backups locais
 *.bkp
+
+# Cache da extensão Ant (VS Code/Eclipse)
+.ant-targets-*.xml

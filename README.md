@@ -41,21 +41,32 @@ As planilhas usam fórmulas, não valores fixos. Assim, quem confere vê de onde
 ```
 prometheus/
 ├── pom.xml                  # POM pai (versões de Java, Spring, POI e log4j)
-├── prometheus-core/         # o gerador (único módulo Maven ativo)
-│   ├── equipes.txt          # equipes a processar (uma por linha, # comenta)
-│   ├── contratos.txt        # contratos a processar (todas as equipes do contrato)
-│   ├── src/main/java/org/prometheus/
-│   │   ├── relatorios/      # RelatorioEquipe (main) e as abas da planilha
-│   │   ├── indicador/       # cálculo dos indicadores de qualidade
-│   │   ├── service/         # consultas ao banco (JDBC)
-│   │   ├── dto/             # objetos de dados
-│   │   └── utils/           # utilitários de POI, datas e banco
-│   ├── src/main/resources/  # perfis (profile-*.xml, application-*.properties), log4j2.xml
-│   └── src/test/            # testes automatizados
-├── gerar_planilha.sh        # execução no Linux (perfil local)
+├── build.xml                # build com Ant: número de build, versão, mvn install, cópia do jar
+├── build.properties         # versão (app.version) e pasta de destino do jar (/projetos/lib)
+├── build.number             # contador de builds (atualizado pelo Ant)
+├── build                    # script: ant + cópia do jar; "./build commit 'msg'" também faz commit, push e tag
+├── commit                   # script: pull + commit dos arquivos rastreados + push ("./commit 'msg'")
+├── gerar_planilha.sh        # execução no Linux (perfil local) e lista dos valores de ajuste
 ├── gerar_planilhas.bat      # execução no Windows (perfil prd)
-└── verificar_planilha.sh    # lista o "Valor Ajuste" das planilhas geradas (usa ssconvert)
+├── verificar_planilha.sh    # lista o "Valor Ajuste" das planilhas SIGCT_*.xlsx de uma pasta (usa ssconvert)
+├── estudos.sql, template.sql            # consultas SQL de apoio (rascunhos)
+├── Template_Memoria_Calculo_Demanda.xlsx # modelo manual da memória de cálculo de demanda
+└── prometheus-core/         # o gerador (único módulo Maven)
+    ├── equipes.txt          # equipes a processar (uma por linha, # comenta)
+    ├── contratos.txt        # contratos a processar (todas as equipes do contrato)
+    ├── demandas.txt         # demandas a processar (RelatorioDemanda)
+    ├── executar_ajuste.sh   # simula (com rollback) a remoção/recálculo do ajuste ágil de uma equipe
+    ├── src/main/java/org/prometheus/
+    │   ├── relatorios/      # RelatorioEquipe (main), RelatorioDemanda e as abas da planilha
+    │   ├── indicador/       # cálculo dos indicadores de qualidade
+    │   ├── service/         # consultas ao banco (JDBC)
+    │   ├── dto/             # objetos de dados
+    │   └── utils/           # utilitários de POI, datas e banco; geradores de DTO/Service
+    ├── src/main/resources/  # perfis de banco, log4j2.xml, build/repoinfo.properties, SQL de apoio, expsql
+    └── src/test/            # testes automatizados
 ```
+
+> Os scripts `build` e `commit` **não incluem arquivos novos** no commit: eles só os listam. Use `git add` para o que deve ir para o repositório. Isso evita enviar planilhas com dados de contrato ou arquivos com credenciais ao GitHub.
 
 ## Requisitos
 
@@ -264,6 +275,20 @@ A versão 2.5 (branch `feature/2.5`) não mudou nenhuma regra de cálculo. Para 
 - **IEQPR:** a fórmula de "Qt. Dias Trabalhados" usava o valor fixo da quantidade de membros em vez da referência da célula. O resultado não muda.
 - **Milheiros:** as equipes geravam planilha com 33 fórmulas `'null'` na aba de valor devido. Agora são ignoradas até o tipo de contratação ser implementado.
 - **`gerar_planilhas.bat`:** usava um perfil `prd` que não existia.
+
+### Arrumação do repositório
+- Removidos arquivos sem uso:
+  - `build.linux.xml` e `build.win.xml` (idênticos entre si e sem uso);
+  - o cache da extensão Ant;
+  - `CustomColorExample.xlsx` e `Template.xlsx`;
+  - as cópias locais dos XSD do Spring e o `applicationContext.xml`, que não era carregado;
+  - as pastas de build antigas `prometheus-ear` e `prometheus-web`.
+- Scripts `build` e `commit`:
+  - a mensagem do commit passou a ser obrigatória;
+  - arquivos novos não são mais adicionados automaticamente;
+  - a recriação da tag de versão foi corrigida.
+- `verificar_planilha.sh` agora procura as planilhas pelo nome atual (`SIGCT_*.xlsx`).
+- A versão do Ant foi atualizada para 2.5.
 
 ## Pendências
 

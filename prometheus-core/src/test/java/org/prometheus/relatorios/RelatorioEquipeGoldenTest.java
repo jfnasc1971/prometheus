@@ -32,7 +32,7 @@ import org.prometheus.AppConfig;
  *
  * <pre>
  * export PROMETHEUS_DB_PASSWORD=...
- * mvn -pl prometheus-core test -Dgolden=true -Dtest=RelatorioEquipeGoldenTest
+ * mvn -f prometheus-core/pom.xml test -Dgolden=true -Dtest=RelatorioEquipeGoldenTest
  * </pre>
  */
 @EnabledIfSystemProperty(named = "golden", matches = "true")

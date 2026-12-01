@@ -34,7 +34,7 @@
 	</target>
 
 	<target name="package" depends="init">
-		<exec executable="${mvn.executable}" failonerror="true">
+		<exec executable="${mvn.executable}" dir="${basedir}/prometheus-core" failonerror="true">
 			<arg value="-DskipTests=${skip.tests}" />
 			<arg value="-Dgolden=${golden}" />
 			<arg value="-Dapp.version=${app.version}" />

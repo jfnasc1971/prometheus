@@ -40,7 +40,6 @@ As planilhas usam fórmulas, não valores fixos. Assim, quem confere vê de onde
 
 ```
 prometheus/
-├── pom.xml                  # POM pai (versões de Java, Spring, POI e log4j)
 ├── build/
 │   ├── build.sh             # script: ant + cópia do jar; "--tests" roda os testes; "commit 'msg'" também faz commit, push e tag
 │   ├── build.xml            # build com Ant: número de build, versão, mvn install, cópia do jar
@@ -52,9 +51,8 @@ prometheus/
 │   ├── verificar_planilha.sh # lista o "Valor Ajuste" das planilhas SIGCT_*.xlsx de uma pasta (usa ssconvert)
 │   └── executar_ajuste.sh   # simula (com rollback) a remoção/recálculo do ajuste ágil de uma equipe
 ├── commit                   # script: pull + commit dos arquivos rastreados + push ("./commit 'msg'")
-├── estudos.sql, template.sql            # consultas SQL de apoio (rascunhos)
-├── Template_Memoria_Calculo_Demanda.xlsx # modelo manual da memória de cálculo de demanda
-└── prometheus-core/         # o gerador (único módulo Maven)
+└── prometheus-core/         # o gerador (projeto Maven independente)
+    ├── pom.xml              # único POM: versões de Java, Spring, POI e log4j, dependências e empacotamento
     ├── equipes.txt          # equipes a processar (uma por linha, # comenta)
     ├── contratos.txt        # contratos a processar (todas as equipes do contrato)
     ├── demandas.txt         # demandas a processar (RelatorioDemanda)
@@ -219,7 +217,7 @@ A escolha das abas é feita em `RelatorioEquipe.gerar(...)`.
 ```bash
 cd /projetos/prometheus
 ./build/build.sh --tests         # build completo rodando todos os testes
-mvn -pl prometheus-core test     # só os testes, sem gerar jar nem mexer no build.number
+mvn -f prometheus-core/pom.xml test   # só os testes, sem gerar jar nem mexer no build.number
 ```
 
 | Teste | O que cobre |
@@ -243,7 +241,7 @@ O `RelatorioEquipeGoldenTest` gera as planilhas de verdade e compara, célula a 
 2. Execute:
    ```bash
    export PROMETHEUS_DB_PASSWORD='...'
-   mvn -pl prometheus-core test -Dgolden=true -Dtest=RelatorioEquipeGoldenTest
+   mvn -f prometheus-core/pom.xml test -Dgolden=true -Dtest=RelatorioEquipeGoldenTest
    ```
 
 ## Limitações conhecidas
@@ -304,6 +302,7 @@ A versão 2.5 (branch `feature/2.5`) não mudou nenhuma regra de cálculo. Para 
 - `verificar_planilha.sh` agora procura as planilhas pelo nome atual (`SIGCT_*.xlsx`).
 - A versão do Ant foi atualizada para 2.5.
 - Scripts de execução (`gerar_planilha.sh`, `gerar_planilhas.bat`, `verificar_planilha.sh`, `executar_ajuste.sh`) reunidos em `bin/`; script de build e arquivos do Ant em `build/`.
+- Removidos o POM pai (`pom.xml` da raiz) e os rascunhos `estudos.sql`, `template.sql` e `Template_Memoria_Calculo_Demanda.xlsx`. O `prometheus-core` virou um projeto Maven independente, com as versões no próprio `pom.xml`.
 
 ## Pendências
 

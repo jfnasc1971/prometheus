@@ -2,13 +2,10 @@
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
 	<modelVersion>4.0.0</modelVersion>
-	<parent>
-		<groupId>org.prometheus</groupId>
-		<artifactId>prometheus</artifactId>
-		<version>1.0</version>
-	</parent>
 	<name>prometheus-core</name>
+	<groupId>org.prometheus</groupId>
 	<artifactId>prometheus-core</artifactId>
+	<version>1.0</version>
 	<packaging>jar</packaging>
 	<profiles>
 		<profile>
@@ -44,6 +41,11 @@
 		</profile>
 	</profiles>
 	<properties>
+		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+		<jdk.version>1.8</jdk.version>
+		<spring.version>4.3.30.RELEASE</spring.version>
+		<poi.version>4.1.2</poi.version>
+		<log4j.version>2.24.3</log4j.version>
 		<surefire.argLine></surefire.argLine>
 	</properties>
 	<build>

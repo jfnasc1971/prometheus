@@ -1,0 +1,9 @@
+# Planilhas de referência para o RelatorioEquipeGoldenTest
+#
+# Formato: CODIGO_EQUIPE;caminho/da/planilha_de_referencia.xlsx
+# Caminho relativo a prometheus-core (ou absoluto). Use planilhas já conferidas.
+# As planilhas de referência contêm dados de contrato: mantenha-as fora do git
+# (por exemplo em Demonstrativos/, que já é ignorado).
+#
+# Exemplo:
+# BRE202500155;Demonstrativos/referencia/SIGCT_MemoriaCalculo_BRE202500155.xlsx

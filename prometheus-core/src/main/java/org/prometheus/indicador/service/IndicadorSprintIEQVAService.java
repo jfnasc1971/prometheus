@@ -1,5 +1,7 @@
 package org.prometheus.indicador.service;
 
+import org.prometheus.PrometheusException;
+
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -82,7 +84,7 @@ public class IndicadorSprintIEQVAService {
 				result.setVrAvaliacaoSprint(rs.getBigDecimal("vr_questionario_avaliacao"));
 			}
 		} catch (SQLException e) {
-			e.printStackTrace();
+			throw new PrometheusException("Erro ao consultar o banco em IndicadorSprintIEQVAService", e);
 		} finally {
 			DBUtil.close(conn, pstmt, rs);
 		}

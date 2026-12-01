@@ -1,5 +1,7 @@
 package org.prometheus.indicador.service;
 
+import org.prometheus.PrometheusException;
+
 import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -72,7 +74,7 @@ public class IndicadorSprintISETService {
 				result = rs.getBigDecimal(1);
 			}
 		} catch (SQLException e) {
-			e.printStackTrace();
+			throw new PrometheusException("Erro ao consultar o banco em IndicadorSprintISETService", e);
 		} finally {
 			DBUtil.close(conn, pstmt, rs);
 		}		
@@ -134,7 +136,7 @@ public class IndicadorSprintISETService {
 				result = rs.getBigDecimal(1);
 			}
 		} catch (SQLException e) {
-			e.printStackTrace();
+			throw new PrometheusException("Erro ao consultar o banco em IndicadorSprintISETService", e);
 		} finally {
 			DBUtil.close(conn, pstmt, rs);
 		}		

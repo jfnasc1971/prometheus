@@ -1,5 +1,7 @@
 package org.prometheus.indicador.service;
 
+import org.prometheus.PrometheusException;
+
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -72,7 +74,7 @@ public class IndicadorSprintIEQRDAService {
 				result.setQtProfissionaisAssistido(rs.getBigDecimal("qt_profissionais"));
 			}
 		} catch (SQLException e) {
-			e.printStackTrace();
+			throw new PrometheusException("Erro ao consultar o banco em IndicadorSprintIEQRDAService", e);
 		} finally {
 			DBUtil.close(conn, pstmt, rs);
 		}

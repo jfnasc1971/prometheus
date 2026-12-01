@@ -1,5 +1,7 @@
 package org.prometheus.service;
 
+import org.prometheus.PrometheusException;
+
 import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -68,7 +70,7 @@ public class PrecosEquipeService {
 			}
 
 		} catch (SQLException e) {
-			e.printStackTrace();
+			throw new PrometheusException("Erro ao consultar o banco em PrecosEquipeService", e);
 		} finally {
 			DBUtil.close(conn, pstmt, rs);
 		}
@@ -119,7 +121,7 @@ public class PrecosEquipeService {
 			}
 
 		} catch (SQLException e) {
-			e.printStackTrace();
+			throw new PrometheusException("Erro ao consultar o banco em PrecosEquipeService", e);
 		} finally {
 			DBUtil.close(conn, pstmt, rs);
 		}
@@ -162,7 +164,7 @@ public class PrecosEquipeService {
 			}
 
 		} catch (SQLException e) {
-			e.printStackTrace();
+			throw new PrometheusException("Erro ao consultar o banco em PrecosEquipeService", e);
 		} finally {
 			DBUtil.close(conn, pstmt, rs);
 		}
@@ -207,7 +209,7 @@ public class PrecosEquipeService {
 				result.add(dto);
 			}
 		} catch (SQLException e) {
-			e.printStackTrace();
+			throw new PrometheusException("Erro ao consultar o banco em PrecosEquipeService", e);
 		} finally {
 			DBUtil.close(conn, pstmt, rs);
 		}

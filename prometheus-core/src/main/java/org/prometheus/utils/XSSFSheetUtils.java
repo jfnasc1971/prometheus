@@ -3,7 +3,10 @@ package org.prometheus.utils;
 import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.apache.poi.ss.formula.FormulaParseException;
 import org.apache.poi.ss.usermodel.BorderStyle;
 import org.apache.poi.ss.usermodel.CellStyle;
@@ -20,6 +23,10 @@ import org.prometheus.enums.CellStylesEnum;
 import org.prometheus.indicador.Indicador;
 
 public class XSSFSheetUtils {
+
+	private static final Logger LOG = LogManager.getLogger(XSSFSheetUtils.class.getSimpleName());
+
+	private static final AtomicInteger FALHAS_FORMULA = new AtomicInteger();
 
 	public static final void setColumnWidth(XSSFSheet sheet, int colNum, int width) {
 		sheet.setColumnWidth(colNum, (int) sheet.getDefaultColumnWidth() * width * 8);
@@ -222,13 +229,20 @@ public class XSSFSheetUtils {
 			if (style != null) {
 				cell.setCellStyle(cell.getSheet().getWorkbook().getCellStyleAt(style.index));
 			}
-		} catch (FormulaParseException e) {
-			e.printStackTrace();
-		} catch (IllegalStateException e) {
-			e.printStackTrace();
+		} catch (FormulaParseException | IllegalStateException e) {
+			// Mantém a geração da planilha (comportamento histórico), mas registra a falha
+			// para que ela apareça no resumo final da execução.
+			FALHAS_FORMULA.incrementAndGet();
+			LOG.warn(String.format("Fórmula inválida em %s!%s: '%s' (%s)", cell.getSheet().getSheetName(),
+					cell.getReference(), formula, e.getMessage()));
 		}
 
 		return cell;
+	}
+
+	/** Zera o contador de fórmulas inválidas e devolve o valor anterior. */
+	public static int zerarFalhasFormula() {
+		return FALHAS_FORMULA.getAndSet(0);
 	}
 
 }

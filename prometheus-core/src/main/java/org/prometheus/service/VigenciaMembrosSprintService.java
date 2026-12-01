@@ -1,8 +1,11 @@
 package org.prometheus.service;
 
+import org.prometheus.PrometheusException;
+
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -50,8 +53,8 @@ public class VigenciaMembrosSprintService {
 
 				result.add(dto);
 			}
-		} catch (Exception e) {
-			e.printStackTrace();
+		} catch (SQLException e) {
+			throw new PrometheusException("Erro ao consultar o banco em VigenciaMembrosSprintService", e);
 		} finally {
 			DBUtil.close(conn, pstmt, rs);
 		}

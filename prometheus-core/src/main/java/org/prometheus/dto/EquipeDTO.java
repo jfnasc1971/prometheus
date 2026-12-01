@@ -174,4 +174,25 @@ public class EquipeDTO {
         this.noTipoAtendimento = noTipoAtendimento;
     }
 
+
+    /** Tipo de grupo "Milheiros". */
+    public static final Long TIPO_GRUPO_MILHEIROS = 70L;
+
+    /** Contrato da Unisys, que tem memória de cálculo própria no acionamento por perfil. */
+    public static final Long CONTRATO_UNISYS = 899L;
+
+    private static final String PREFIXO_GRUPO_G4 = "Equipes de Grupo 04";
+
+    public boolean isMilheiros() {
+        return TIPO_GRUPO_MILHEIROS.equals(nuTipoGrupo);
+    }
+
+    public boolean isContratoUnisys() {
+        return CONTRATO_UNISYS.equals(nuContrato);
+    }
+
+    public boolean isGrupoG4() {
+        return noTipoGrupo != null && noTipoGrupo.startsWith(PREFIXO_GRUPO_G4);
+    }
+
 }

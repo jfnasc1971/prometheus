@@ -1,5 +1,7 @@
 package org.prometheus.service;
 
+import org.prometheus.PrometheusException;
+
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -58,7 +60,7 @@ public class EntregaDemandaService {
                 result.add(dto);
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new PrometheusException("Erro ao consultar o banco em EntregaDemandaService", e);
         } finally {
             DBUtil.close(conn, pstmt, rs);
         }

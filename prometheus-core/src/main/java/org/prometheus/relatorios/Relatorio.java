@@ -35,11 +35,13 @@ import org.prometheus.enums.FontWeightEnum;
 import org.prometheus.enums.FontsEnum;
 import org.prometheus.enums.ValueFormatsEnum;
 import org.prometheus.utils.Utils;
+import org.prometheus.utils.XSSFSheetUtils;
 
 public abstract class Relatorio {
 
     //public static final String PATH = System.getProperty("user.dir") + File.separator + "Demonstrativos";
-    public static final String PATH = "/projetos/caixa/sigct/sustentacao/STRY00094927/tests/logs";    
+    /** Pasta de saída das planilhas; pode ser alterada com -Dprometheus.saida=/caminho. */
+    public static final String PATH = System.getProperty("prometheus.saida", "/projetos/caixa/sigct/sustentacao/STRY00094927/tests/logs");
     
     public static final Integer DEFAULT_COLUMNS_WIDTH = 60;
     
@@ -247,23 +249,7 @@ public abstract class Relatorio {
     }
 
     protected final XSSFCell evaluateFormula(XSSFCell cell, String formula, CellStylesEnum style) {
-
-        FormulaEvaluator evaluator = cell.getSheet().getWorkbook().getCreationHelper().createFormulaEvaluator();
-
-        try {
-            cell.setCellFormula(formula);
-            evaluator.evaluateFormulaCell(cell);
-
-            if (style != null) {
-                cell.setCellStyle(cell.getSheet().getWorkbook().getCellStyleAt(style.index));
-            }
-        } catch (FormulaParseException e) {
-            e.printStackTrace();
-        } catch (IllegalStateException e) {
-            e.printStackTrace();
-        }
-
-        return cell;
+        return XSSFSheetUtils.evaluateFormula(cell, formula, style);
     }
 
     protected final void carregarFontes(XSSFWorkbook workBook) {

@@ -64,8 +64,7 @@ public class AbaAjuste extends Relatorio {
 		try {
 			vrAjuste = NumberUtils.format(Double.valueOf(result.getRawValue().toString()));
 		} catch (NumberFormatException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
+			// Valor "N/A": mantém vrAjuste = "N/A"
 		}
 
 		LOG.info(equipe.getNuContrato() + ";" + equipe.getCoContrato() + ";" + equipe.getNoTipoGrupo() + ";" + //

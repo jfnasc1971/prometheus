@@ -1,5 +1,7 @@
 package org.prometheus.service;
 
+import org.prometheus.PrometheusException;
+
 import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -46,7 +48,7 @@ public class SolicitacaoDemandaService {
 				return rs.getBigDecimal(1);
 			}
 		} catch (SQLException e) {
-			e.printStackTrace();
+			throw new PrometheusException("Erro ao consultar o banco em SolicitacaoDemandaService", e);
 		} finally {
 			DBUtil.close(conn, pstmt, rs);
 		}
@@ -75,7 +77,7 @@ public class SolicitacaoDemandaService {
 				return rs.getBigDecimal(1);
 			}
 		} catch (SQLException e) {
-			e.printStackTrace();
+			throw new PrometheusException("Erro ao consultar o banco em SolicitacaoDemandaService", e);
 		} finally {
 			DBUtil.close(conn, pstmt, rs);
 		}
@@ -121,7 +123,7 @@ public class SolicitacaoDemandaService {
 				result.add(dto);
 			}
 		} catch (SQLException e) {
-			e.printStackTrace();
+			throw new PrometheusException("Erro ao consultar o banco em SolicitacaoDemandaService", e);
 		} finally {
 			DBUtil.close(conn, pstmt, rs);
 		}

@@ -6,6 +6,7 @@ import java.io.FileOutputStream;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -16,6 +17,7 @@ import org.apache.logging.log4j.Logger;
 import org.apache.poi.xssf.usermodel.XSSFCell;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.prometheus.AppConfig;
+import org.prometheus.PrometheusException;
 import org.prometheus.dto.EquipeDTO;
 import org.prometheus.dto.FaturamentoDTO;
 import org.prometheus.dto.InsumosFaturamentoDTO;
@@ -40,6 +42,7 @@ import org.prometheus.relatorios.equipe.AbaVigenciaMembros;
 import org.prometheus.service.EquipeService;
 import org.prometheus.service.FaturamentoService;
 import org.prometheus.utils.Utils;
+import org.prometheus.utils.XSSFSheetUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -59,6 +62,13 @@ public class RelatorioEquipe extends Relatorio {
 	@Autowired
 	private FaturamentoService service;
 
+	/** Situação da geração de cada equipe, para o resumo final. */
+	private static final String SITUACAO_OK = "OK";
+	private static final String SITUACAO_SEM_FATURAMENTO = "SEM FATURAMENTO";
+	private static final String SITUACAO_NAO_ENCONTRADA = "EQUIPE NAO ENCONTRADA";
+
+	private final Map<String, String> situacoes = new LinkedHashMap<String, String>();
+
 	public static void main(String[] args) {
 
 		java.util.logging.LogManager.getLogManager().reset();
@@ -68,19 +78,14 @@ public class RelatorioEquipe extends Relatorio {
 		(new File(PATH)).mkdirs();
 
 		File file = (new File(PATH + File.separator + "consolidado.csv"));
-		try {
-			file.delete();
-			file.createNewFile();
+		file.delete();
 
-			FileWriter fw = new FileWriter(file, true);
+		try (FileWriter fw = new FileWriter(file, true)) {
 			LOG.info(file.getAbsolutePath());
-
 			fw.write("NU_CONTRATO;CO_CONTRATO;GRUPO;NU_EQUIPE;CO_EQUIPE;VALOR AJUSTE\n");
-
-			fw.close();
 		} catch (IOException e) {
-			e.printStackTrace();
-			System.exit(0);
+			LOG.error("Não foi possível criar " + file.getAbsolutePath(), e);
+			System.exit(1);
 		}
 
 		String coEquipe = null;
@@ -89,89 +94,162 @@ public class RelatorioEquipe extends Relatorio {
 			coEquipe = args[0];
 		}
 
-		RelatorioEquipe relatorio = AppConfig.getApplicationContext().getBean(RelatorioEquipe.class);
-		relatorio.gerarRelatorios(coEquipe);
+		boolean sucesso;
+		try {
+			RelatorioEquipe relatorio = AppConfig.getApplicationContext().getBean(RelatorioEquipe.class);
+			sucesso = relatorio.gerarRelatorios(coEquipe);
+		} catch (PrometheusException e) {
+			System.out.println();
+			System.out.println("ERRO: " + e.getMessage());
+			System.out.println();
+			sucesso = false;
+		}
+
+		System.exit(sucesso ? 0 : 1);
 	}
 
-	public void gerarRelatorios(String coEquipe) {
+	/**
+	 * Gera as planilhas da equipe informada ou, se for null, das equipes listadas
+	 * em contratos.txt e equipes.txt. Uma falha numa equipe não interrompe as
+	 * demais.
+	 *
+	 * @return true se nenhuma equipe teve erro
+	 */
+	public boolean gerarRelatorios(String coEquipe) {
 
-		String mensagemErro = null;
-		RelatorioEquipe relatorio = AppConfig.getApplicationContext().getBean(RelatorioEquipe.class);
-		BufferedReader reader = null;
+		situacoes.clear();
 
-		try {
+		if (coEquipe != null) {
 
-			if (coEquipe == null) {
+			gerarRegistrando(coEquipe.trim());
 
-				if (!(new File("equipes.txt")).exists() && !(new File("contratos.txt")).exists()) {
-					mensagemErro = "Erro! Nao foi encontrado o arquivo equipes.txt ou contratos.txt :(";
-				}
+		} else {
 
-				if (mensagemErro != null) {
-					System.out.println();
-					System.out.println(mensagemErro);
-					System.out.println();
-					return;
-				}
+			File contratos = new File("contratos.txt");
+			File equipes = new File("equipes.txt");
 
-				if ((new File("contratos.txt")).exists()) {
-					reader = new BufferedReader(new FileReader("contratos.txt"));
-
-					while ((coEquipe = reader.readLine()) != null) {
-						if (Utils.isNotEmpty(coEquipe) && !coEquipe.trim().startsWith("#")) {
-							List<EquipeDTO> equipes = equipeService.findByContrato(coEquipe);
-							for (EquipeDTO equipe : equipes) {
-								relatorio.gerar(equipe.getCoEquipe().trim());
-							}
-						}
-					}
-				}
-
-				if ((new File("equipes.txt")).exists()) {
-					reader = new BufferedReader(new FileReader("equipes.txt"));
-
-					while ((coEquipe = reader.readLine()) != null) {
-						if (Utils.isNotEmpty(coEquipe) && !coEquipe.trim().startsWith("#")) {
-							relatorio.gerar(coEquipe.trim());// , DateUtil.parse("2018-08-20"));
-						}
-					}
-				}
-
-			} else {
-
-				relatorio.gerar(coEquipe);
-
+			if (!equipes.exists() && !contratos.exists()) {
+				System.out.println();
+				System.out.println("Erro! Nao foi encontrado o arquivo equipes.txt ou contratos.txt :(");
+				System.out.println();
+				return false;
 			}
 
-		} catch (Exception e) {
-			e.printStackTrace();
-		} finally {
-			try {
-				if (reader != null) {
-					reader.close();
+			if (contratos.exists()) {
+				for (String coContrato : lerCodigos(contratos)) {
+					try {
+						for (EquipeDTO equipe : equipeService.findByContrato(coContrato)) {
+							gerarRegistrando(equipe.getCoEquipe().trim());
+						}
+					} catch (RuntimeException e) {
+						registrarErro("contrato " + coContrato, e);
+					}
 				}
-			} catch (IOException e) {
-				e.printStackTrace();
+			}
+
+			if (equipes.exists()) {
+				for (String codigo : lerCodigos(equipes)) {
+					gerarRegistrando(codigo);
+				}
 			}
 		}
 
-		System.out.println("Encerrado! :)");
+		return imprimirResumo();
 	}
 
-	public String gerar(String coEquipe) {
+	/** Lê os códigos de um arquivo, ignorando linhas vazias e comentadas com #. */
+	private List<String> lerCodigos(File arquivo) {
+		List<String> codigos = new ArrayList<String>();
+		try (BufferedReader reader = new BufferedReader(new FileReader(arquivo))) {
+			String linha;
+			while ((linha = reader.readLine()) != null) {
+				if (Utils.isNotEmpty(linha) && !linha.trim().startsWith("#")) {
+					codigos.add(linha.trim());
+				}
+			}
+		} catch (IOException e) {
+			throw new PrometheusException("Erro ao ler " + arquivo.getAbsolutePath(), e);
+		}
+		return codigos;
+	}
+
+	private void gerarRegistrando(String coEquipe) {
+		XSSFSheetUtils.zerarFalhasFormula();
+		try {
+			List<FaturamentoDTO> faturamentos = service.listar(coEquipe, null);
+
+			if (Utils.isEmpty(faturamentos)) {
+				situacoes.put(coEquipe, SITUACAO_SEM_FATURAMENTO);
+				return;
+			}
+
+			String arquivo = gerar(coEquipe, faturamentos);
+
+			if (arquivo == null) {
+				situacoes.put(coEquipe, SITUACAO_NAO_ENCONTRADA);
+				return;
+			}
+
+			int falhas = XSSFSheetUtils.zerarFalhasFormula();
+			situacoes.put(coEquipe, falhas == 0 ? SITUACAO_OK
+					: SITUACAO_OK + " (com " + falhas + " fórmula(s) inválida(s); ver WARN no log)");
+
+		} catch (Exception e) {
+			registrarErro(coEquipe, e);
+		}
+	}
+
+	private void registrarErro(String chave, Exception e) {
+		LOG.error("Falha ao gerar " + chave, e);
+		Throwable causa = e;
+		while (causa.getCause() != null && causa.getCause() != causa) {
+			causa = causa.getCause();
+		}
+		String detalhe = e.getMessage() + (causa != e ? " | causa: " + causa : "");
+		situacoes.put(chave, "ERRO: " + detalhe);
+	}
+
+	/** @return true se não houve erro */
+	private boolean imprimirResumo() {
+		int ok = 0, semFaturamento = 0, erros = 0, outros = 0;
+
+		for (String situacao : situacoes.values()) {
+			if (situacao.startsWith(SITUACAO_OK)) {
+				ok++;
+			} else if (situacao.equals(SITUACAO_SEM_FATURAMENTO)) {
+				semFaturamento++;
+			} else if (situacao.startsWith("ERRO")) {
+				erros++;
+			} else {
+				outros++;
+			}
+		}
+
+		System.out.println();
+		System.out.println("----------------------------------------------------");
+		System.out.println("RESUMO");
+		System.out.println("----------------------------------------------------");
+		for (Map.Entry<String, String> e : situacoes.entrySet()) {
+			System.out.println(e.getKey() + ": " + e.getValue());
+		}
+		System.out.println("----------------------------------------------------");
+		System.out.println(String.format("%d gerada(s), %d sem faturamento, %d não encontrada(s), %d com erro", //
+				ok, semFaturamento, outros, erros));
+		System.out.println(erros == 0 ? "Encerrado! :)" : "Encerrado COM ERROS :(");
+
+		return erros == 0;
+	}
+
+	public String gerar(String coEquipe) throws Exception {
 		return gerar(coEquipe, (Date) null);
 	}
 
-	public String gerar(String coEquipe, Date dtFinalFatura) {
+	public String gerar(String coEquipe, Date dtFinalFatura) throws Exception {
 
 		List<FaturamentoDTO> faturamentos = service.listar(coEquipe, dtFinalFatura);
 
 		if (Utils.isNotEmpty(faturamentos)) {
-			try {
-				return gerar(coEquipe, faturamentos);
-			} catch (Exception e) {
-				e.printStackTrace();
-			}
+			return gerar(coEquipe, faturamentos);
 		}
 
 		return null;
@@ -187,7 +265,6 @@ public class RelatorioEquipe extends Relatorio {
 		}
 
 		File file = createFile(equipe);
-		FileOutputStream fos = new FileOutputStream(file);
 
 		LOG.info(file.getAbsolutePath());
 
@@ -208,7 +285,7 @@ public class RelatorioEquipe extends Relatorio {
 
 		// VIGENCIAS DOS MEMBROS
 		// Nao vamos gerar para o MILHEIROS
-		if (equipe.getNuTipoGrupo() != 70L) {
+		if (!equipe.isMilheiros()) {
 			AbaVigenciaMembros abaVigencias = AppConfig.getApplicationContext().getBean(AbaVigenciaMembros.class);
 			abaVigencias.write(wb, coEquipe, faturamentos);
 		}
@@ -237,7 +314,7 @@ public class RelatorioEquipe extends Relatorio {
 
 			if (TipoAtendimentoEnum.ACIONAMENTO.SIGLA.equals(equipe.getIcTipoAtendimento())) {
 
-				boolean isTipoGrupoG4 = equipe.getNoTipoGrupo().startsWith("Equipes de Grupo 04");
+				boolean isTipoGrupoG4 = equipe.isGrupoG4();
 
 				if (!isTipoGrupoG4) {
 					AbaCalculosAcionamento calculos = AppConfig.getApplicationContext()
@@ -262,9 +339,9 @@ public class RelatorioEquipe extends Relatorio {
 		if (DistribuicaoProfissionalEnum.PERFIL.SIGLA.equals(equipe.getIcDistribuiProfissional())) {
 
 			if (TipoAtendimentoEnum.ACIONAMENTO.SIGLA.equals(equipe.getIcTipoAtendimento())
-					&& !equipe.getNuContrato().equals(899L)) {
+					&& !equipe.isContratoUnisys()) {
 
-				boolean isTipoGrupoG4 = equipe.getNoTipoGrupo().startsWith("Equipes de Grupo 04");
+				boolean isTipoGrupoG4 = equipe.isGrupoG4();
 
 				if (!isTipoGrupoG4) {
 					AbaCalculosAcionamentoPerfil calculos = AppConfig.getApplicationContext()
@@ -280,7 +357,7 @@ public class RelatorioEquipe extends Relatorio {
 			}
 
 			if (TipoAtendimentoEnum.ACIONAMENTO.SIGLA.equals(equipe.getIcTipoAtendimento())
-					&& equipe.getNuContrato().equals(899L)) {
+					&& equipe.isContratoUnisys()) {
 				AbaCalculosAcionamentoUnisys calculos = AppConfig.getApplicationContext()
 						.getBean(AbaCalculosAcionamentoUnisys.class);
 				calculos.gerar(wb, coEquipe, faturamentos, insumos);
@@ -320,13 +397,13 @@ public class RelatorioEquipe extends Relatorio {
 		//
 		if (DistribuicaoProfissionalEnum.PERFIL.SIGLA.equals(equipe.getIcDistribuiProfissional())) {
 
-			if (equipe.getNuTipoGrupo() != 70L) {
+			if (!equipe.isMilheiros()) {
 				AbaCalculoValorDevidoPerfil abaCalculoValorDevido = AppConfig.getApplicationContext()
 						.getBean(AbaCalculoValorDevidoPerfil.class);
 				cellValorDevido = abaCalculoValorDevido.write(wb, coEquipe, faturamentos, insumos);
 			}
 
-			if (equipe.getNuTipoGrupo() == 70L) {
+			if (equipe.isMilheiros()) {
 				AbaCalculoValorDevidoMilheiros abaCalculoValorDevido = AppConfig.getApplicationContext()
 						.getBean(AbaCalculoValorDevidoMilheiros.class);
 				cellValorDevido = abaCalculoValorDevido.write(wb, coEquipe, faturamentos, insumos);
@@ -344,22 +421,19 @@ public class RelatorioEquipe extends Relatorio {
 		AbaAjuste abaAjuste = AppConfig.getApplicationContext().getBean(AbaAjuste.class);
 		abaAjuste.write(wb, equipe, cellValorDevido, cellValorPagamentos);
 
-		wb.write(fos);
-		wb.close();
+		try (FileOutputStream fos = new FileOutputStream(file)) {
+			wb.write(fos);
+		} finally {
+			wb.close();
+		}
 
 		return file.getAbsolutePath();
 	}
 
 	private File createFile(EquipeDTO equipe) {
-		String dir = equipe.getNoContrato().trim().split(" ")[0] + "_" + //
-				equipe.getCoContrato().replaceAll("[ /]", "_") + //
-				File.separator + //
-				equipe.getNoTipoGrupo();
-		
-		dir="";
-		(new File(PATH + "/" + dir)).mkdirs();
+		(new File(PATH)).mkdirs();
 
-		File file = new File(PATH + "/" + dir + "/SIGCT_MemoriaCalculo_" + equipe.getCoEquipe() + ".xlsx");
+		File file = new File(PATH + "/SIGCT_MemoriaCalculo_" + equipe.getCoEquipe() + ".xlsx");
 		file.delete();
 		return file;
 	}

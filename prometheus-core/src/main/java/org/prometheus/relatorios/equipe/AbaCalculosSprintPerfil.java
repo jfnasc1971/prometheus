@@ -100,6 +100,10 @@ public class AbaCalculosSprintPerfil extends Relatorio {
 
 		Map<Long, InsumosFaturamentoDTO> result = new LinkedHashMap<Long, InsumosFaturamentoDTO>();
 
+		// O componente é singleton: sem limpar, a média móvel dos indicadores usaria
+		// faturas de equipes geradas antes na mesma execução.
+		this.faturamentos.clear();
+
 		EquipeDTO equipe = equipeService.findBy(coEquipe);
 
 		XSSFSheet sheet = wb.createSheet(RelatorioEquipe.ABA_CALCULOS);

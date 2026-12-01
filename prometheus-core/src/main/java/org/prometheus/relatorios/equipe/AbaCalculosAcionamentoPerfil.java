@@ -92,6 +92,10 @@ public class AbaCalculosAcionamentoPerfil extends Relatorio {
 
 		Map<Long, InsumosFaturamentoDTO> result = new LinkedHashMap<Long, InsumosFaturamentoDTO>();
 
+		// O componente é singleton: sem limpar, a média móvel dos indicadores usaria
+		// faturas de equipes geradas antes na mesma execução.
+		this.faturamentos.clear();
+
 		EquipeDTO equipe = equipeService.findBy(coEquipe);
 
 		XSSFSheet sheet = wb.createSheet(RelatorioEquipe.ABA_CALCULOS);
@@ -417,7 +421,6 @@ public class AbaCalculosAcionamentoPerfil extends Relatorio {
 										cellQtDiasFaturamento.getReference(), //
 										cellVrPrecoGrupo.getReference()), //
 								CellStylesEnum.DECIMAL);
-						cellFinalVrAusencias = cellInicioVrAusencias;
 					}
 				}
 
@@ -436,7 +439,7 @@ public class AbaCalculosAcionamentoPerfil extends Relatorio {
 						cellFinalVrExtras = addCell(row, 8, Indicador.NAO_APURADO);
 						setCellFormula(cellFinalVrExtras, //
 								String.format("(%s/%s)*%s", //
-										cellQtDiaAusencia.getReference(), //
+										cellQtDiaServicoExtra.getReference(), //
 										cellQtDiasFaturamento.getReference(), //
 										cellVrPrecoGrupo.getReference()), //
 								CellStylesEnum.DECIMAL);

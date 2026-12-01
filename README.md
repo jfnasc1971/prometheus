@@ -319,6 +319,13 @@ A versão 2.5 (branch `feature/2.5`) não mudou nenhuma regra de cálculo. Para 
 - **Jar com dependências:** passou a usar um descritor próprio (`src/assembly/jar-with-dependencies.xml`) que junta os `META-INF/spring.handlers`, `spring.schemas` e `services` de todas as bibliotecas. Com o Spring 5, o descritor padrão deixava só os de um jar, e o contexto XML não carregava.
 - **Validação:** 24 testes sem falha. As 9 planilhas de referência saíram idênticas às geradas com o POI 5.5.1. O jar também roda em Java 21 com o mesmo resultado.
 
+## Versão 2.5.2
+
+- **Memória de cálculo do acionamento por PERFIL** (`AbaCalculosAcionamentoPerfil`). Os três bugs abaixo estão cobertos pelo `AbaCalculosAcionamentoPerfilTest`.
+  - **Média dos indicadores misturava equipes.** Com várias equipes na mesma execução (`equipes.txt`/`contratos.txt`), a média das últimas N faturas usava faturas da equipe anterior, porque a lista ficava num componente singleton e nunca era limpa. Isso afetava a média, o desempenho e o FNS das primeiras faturas de cada equipe. A mesma correção foi aplicada à `AbaCalculosSprintPerfil`.
+  - **DPEC somava só a primeira ausência** da fatura.
+  - **"Vr. Extras" usava os dias de ausência** a partir do 2º lançamento.
+
 ## Pendências
 
 - [ ] **Limpar as senhas antigas do histórico do git.** Antes, trocar as senhas no banco. A limpeza precisa usar regras específicas para as linhas de senha (`git filter-repo` com `regex:`), e não uma troca de texto simples, para não estragar o SQL do histórico.

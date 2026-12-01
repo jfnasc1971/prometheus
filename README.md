@@ -44,7 +44,7 @@ prometheus/
 ├── build.xml                # build com Ant: número de build, versão, mvn install, cópia do jar
 ├── build.properties         # versão (app.version) e pasta de destino do jar (/projetos/lib)
 ├── build.number             # contador de builds (atualizado pelo Ant)
-├── build                    # script: ant + cópia do jar; "./build commit 'msg'" também faz commit, push e tag
+├── build                    # script: ant + cópia do jar; "--tests" roda os testes; "commit 'msg'" também faz commit, push e tag
 ├── commit                   # script: pull + commit dos arquivos rastreados + push ("./commit 'msg'")
 ├── gerar_planilha.sh        # execução no Linux (perfil local) e lista dos valores de ajuste
 ├── gerar_planilhas.bat      # execução no Windows (perfil prd)
@@ -121,10 +121,21 @@ O padrão é `/projetos/caixa/sigct/sustentacao/STRY00094927/tests/logs`. Para m
 
 ### Compilar
 
+Use o script `build`, que roda o Ant (`build.xml`):
+
 ```bash
 cd /projetos/prometheus
-mvn -pl prometheus-core clean package      # gera prometheus-core/target/prometheus.jar
+./build             # gera o jar sem rodar os testes
+./build --tests     # gera o jar rodando todos os testes; para se algum falhar
 ```
+
+O script:
+- incrementa o `build.number`;
+- grava versão e commit em `build.properties` e `repoinfo.properties`;
+- roda `mvn clean install`;
+- copia o jar para `/projetos/lib/prometheus.jar`.
+
+O `--tests` inclui a comparação com planilhas de referência (ver [Testes](#testes)), que usa o banco. Por isso, exporte `PROMETHEUS_DB_PASSWORD` antes.
 
 ### Executar
 
@@ -205,7 +216,8 @@ A escolha das abas é feita em `RelatorioEquipe.gerar(...)`.
 
 ```bash
 cd /projetos/prometheus
-mvn -pl prometheus-core test
+./build --tests                  # build completo rodando todos os testes
+mvn -pl prometheus-core test     # só os testes, sem gerar jar nem mexer no build.number
 ```
 
 | Teste | O que cobre |

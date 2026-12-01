@@ -1,4 +1,17 @@
 #!/bin/bash
+# Build do Prometheus (Ant + Maven) e, opcionalmente, commit, push e tag da versão.
+#
+# Uso:
+#   ./build                          # só gera o jar (copiado para /projetos/lib)
+#   ./build commit "mensagem"        # gera, faz commit dos arquivos já rastreados, push e tag
+#
+# Arquivos novos (não rastreados) NÃO são incluídos automaticamente: use git add antes.
+
+if [ "$1" == commit ] && [ -z "$2" ]; then
+  echo "Uso: ./build commit \"mensagem do commit\""
+  exit 1
+fi
+
 clear
 
 export JAVA_HOME=/projetos/lib/jvm/jdk1.8
@@ -6,37 +19,38 @@ export JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8"
 
 BUILD_FILE="prometheus-core/src/main/resources/build.properties"
 
-ant
+ant || { echo "Falha no build."; exit 1; }
 
-if [ "$1" == commit ];then
+if [ "$1" == commit ]; then
 
   echo "Commit...."
 
-  if [ -n "$(git ls-files --others --exclude-standard)" ];then
-    for f in $(git ls-files --others --exclude-standard);do
-      git add "$f"
-    done
+  NOVOS="$(git ls-files --others --exclude-standard)"
+  if [ -n "$NOVOS" ]; then
+    echo "Atenção: arquivos novos NÃO incluídos no commit (use git add se forem necessários):"
+    echo "$NOVOS"
   fi
 
-  if [ -n "$(git status --porcelain)" ];then
-    git commit -a -m "STRY00077013: SIGCT - Memória de cálculo dos contratos 8663/2018, 8664/2018 e 8718/2023"
+  if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
+    git commit -a -m "$2" || exit 1
   fi
 
-  git push
+  git push || exit 1
 
-  LABEL="$(cat $BUILD_FILE |grep -e 'version'|awk -F '=' '{print $2}').$(cat $BUILD_FILE |grep -e 'build.number'|awk -F '=' '{print $2}')"
+  LABEL="$(grep -e '^version' $BUILD_FILE | awk -F '=' '{print $2}').$(grep -e '^build.number' $BUILD_FILE | awk -F '=' '{print $2}')"
   echo $LABEL
 
-  # existe?
-  if [ -z '$(git ls-remote --tags | grep "v$LABEL")' ];then
-    git tag -d v$LABEL
-    git push origin :refs/tags/v$LABEL
+  # Se a tag já existe, remove (local e remota) antes de recriar
+  if git rev-parse -q --verify "refs/tags/v$LABEL" >/dev/null; then
+    git tag -d "v$LABEL"
+  fi
+  if git ls-remote --tags origin | grep -q "refs/tags/v$LABEL$"; then
+    git push origin ":refs/tags/v$LABEL"
   fi
 
-  git tag -a v$LABEL -m "Versão $LABEL"
-  git push -u origin v$LABEL 
+  git tag -a "v$LABEL" -m "Versão $LABEL"
+  git push origin "v$LABEL"
 
 fi
 
 cp prometheus-core/target/prometheus.jar /projetos/lib/
-

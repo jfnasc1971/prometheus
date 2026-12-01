@@ -1,15 +1,22 @@
 #!/bin/bash
-git pull
+# Atualiza o branch, faz commit dos arquivos já rastreados e envia ao GitHub.
+#
+# Uso: ./commit "mensagem do commit"
+#
+# Arquivos novos (não rastreados) NÃO são incluídos automaticamente: use git add antes.
 
-# if [ -z "$1" ];then
-#   echo "Erro! Informe o comentário."
-#   exit 
-# fi
+if [ -z "$1" ]; then
+  echo "Uso: ./commit \"mensagem do commit\""
+  exit 1
+fi
 
-for f in $(git ls-files --others --exclude-standard);do
-  git add $f
-done
+git pull || exit 1
 
-git commit -a -m "RTC 24745148 - SIGCT - Memória de cálculo dos contratos 8663/2018, 8664/2018 e 8718/2023"
+NOVOS="$(git ls-files --others --exclude-standard)"
+if [ -n "$NOVOS" ]; then
+  echo "Atenção: arquivos novos NÃO incluídos no commit (use git add se forem necessários):"
+  echo "$NOVOS"
+fi
+
+git commit -a -m "$1" || exit 1
 git push
-

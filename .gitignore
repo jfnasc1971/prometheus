@@ -6,3 +6,46 @@ target/
 .settings/
 *.zip
 Demonstrativos/
+# Entradas do modelo ~/.claude/templates/gitignore
+# Logs de execução
+logs/
+
+# Cache do Python
+__pycache__/
+
+# Arquivos compactados
+*.rar
+*.7z
+*.tar
+*.gz
+*.tgz
+*.bz2
+*.xz
+
+# Pastas de trabalho local
+tmp/
+temp/
+bkp/
+backup/
+
+# Eclipse
+.recommenders/
+.factorypath
+.buildpath
+.loadpath
+.externalToolBuilders/
+*.launch
+*.pydevproject
+.springBeans
+.sts4-cache/
+.target
+*.tmp
+*.bak
+*.swp
+*~.nib
+local.properties
+RemoteSystemsTempFiles/
+Servers/
+
+# Backups locais
+*.bkp

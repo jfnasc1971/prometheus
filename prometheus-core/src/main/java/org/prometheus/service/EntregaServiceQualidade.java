@@ -170,15 +170,15 @@ public class EntregaServiceQualidade {
 		sb.append("  and s.dh_efetiva::date between f.dt_inicio_fatura and f.dt_final_fatura "); 
 		sb.append("  and sc.ic_servico_compoe_calculo_fns = 'S' "); 
 		sb.append("  and (se.co_falha_solicitacao is null or se.co_falha_solicitacao = 'NF') "); 
-		sb.append("  and exists ( "); 
-		sb.append("    select "); 
-		sb.append("      se1.nu_situacao_atendimento "); 
-		sb.append("    from "); 
-		sb.append("      gct.gcttb191_servico_entregue se1 "); 
-		sb.append("    where "); 
-		sb.append("      se1.nu_tipo_grupo = e.nu_tipo_grupo "); 
-		sb.append("      and se1.nu_contrato = e.nu_contrato "); 
-		sb.append("  ); ");
+//		sb.append("  and exists ( "); 
+//		sb.append("    select "); 
+//		sb.append("      se1.nu_situacao_atendimento "); 
+//		sb.append("    from "); 
+//		sb.append("      gct.gcttb191_servico_entregue se1 "); 
+//		sb.append("    where "); 
+//		sb.append("      se1.nu_tipo_grupo = e.nu_tipo_grupo "); 
+//		sb.append("      and se1.nu_contrato = e.nu_contrato "); 
+//		sb.append("  )");
 
 		return sb.toString();
 	}
@@ -278,15 +278,15 @@ public class EntregaServiceQualidade {
 		sb.append("  se.nu_equipe = ? "); 
 		sb.append("  and sc.ic_servico_compoe_calculo_fns = 'S' "); 
 		sb.append("  and (se.co_falha_solicitacao is null or se.co_falha_solicitacao = 'NF') "); 
-		sb.append("  and exists ( "); 
-		sb.append("    select "); 
-		sb.append("      se1.nu_situacao_atendimento "); 
-		sb.append("    from "); 
-		sb.append("      gct.gcttb194_servico_devolvido se1 "); 
-		sb.append("    where "); 
-		sb.append("      se1.nu_tipo_grupo = e.nu_tipo_grupo "); 
-		sb.append("      and se1.nu_contrato = e.nu_contrato "); 
-		sb.append("  ); "); 
+//		sb.append("  and exists ( "); 
+//		sb.append("    select "); 
+//		sb.append("      se1.nu_situacao_atendimento "); 
+//		sb.append("    from "); 
+//		sb.append("      gct.gcttb194_servico_devolvido se1 "); 
+//		sb.append("    where "); 
+//		sb.append("      se1.nu_tipo_grupo = e.nu_tipo_grupo "); 
+//		sb.append("      and se1.nu_contrato = e.nu_contrato "); 
+//		sb.append("  ) "); 
 		
 		return sb.toString();
 	}

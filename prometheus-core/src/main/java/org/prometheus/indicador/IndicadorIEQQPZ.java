@@ -1,15 +1,13 @@
 package org.prometheus.indicador;
 
 import java.math.BigDecimal;
-import java.util.List;
 
 import org.apache.poi.xssf.usermodel.XSSFCell;
 import org.apache.poi.xssf.usermodel.XSSFRow;
-import org.prometheus.dto.EntregaDTO;
 import org.prometheus.dto.IndicadorContratoDTO;
 import org.prometheus.enums.CellStylesEnum;
+import org.prometheus.indicador.service.IndicadorIEQQPZService;
 import org.prometheus.relatorios.RelatorioContext;
-import org.prometheus.service.EntregaService;
 import org.prometheus.utils.XSSFSheetUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
@@ -20,45 +18,45 @@ import org.springframework.stereotype.Service;
 public class IndicadorIEQQPZ extends Indicador {
 
 	@Autowired
-	private EntregaService entregaService;
-
+	private IndicadorIEQQPZService service;
+	
 	public IndicadorIEQQPZ(IndicadorContratoDTO indicador, RelatorioContext indicadorContext) {
 		super(indicador, indicadorContext);
+		pos = 1;
 	}
 
 	@Override
 	public XSSFCell calcular() {
-		
 		escreverTitulo();
+
+		XSSFCell cellEntreguesNoPeriodo = null;
+		XSSFCell cellAtrasadosNoPeriodo = null;
 		
-		List<EntregaDTO> servicosEntregues = entregaService.listarServicosEntregues(
-				context.getEquipe().getNuEquipe(), context.getFaturamento().getNuFatura());
-
-		XSSFRow row = context.nextRow();
-		XSSFSheetUtils.addMergedRegion(context.getSheet(), row, 0, 1, "Serviços Entregues no Período");
-		XSSFCell qtServicosEntregues = XSSFSheetUtils.addCell(row, 2, BigDecimal.valueOf(servicosEntregues.size()));
-
-		List<EntregaDTO> servicosAtrasados = entregaService.listarServicosEntreguesComAtraso(
-				context.getEquipe().getNuEquipe(), context.getFaturamento().getNuFatura());
+		BigDecimal qtEntreguesNoPeriodo = service.contarEntreguesNoPeriodo(context);
+		BigDecimal qtAtrasadosNoPeriodo = service.contarAtrasadosNoPeriodo(context);
+		
+		XSSFRow row = null;
 
 		row = context.nextRow();
-		XSSFSheetUtils.addMergedRegion(context.getSheet(), row, 0, 1, "Serviços Devolvidos no Período");
-		XSSFCell qtServicosAtrasados = XSSFSheetUtils.addCell(row, 2, BigDecimal.valueOf(servicosAtrasados.size()));
+		XSSFSheetUtils.addMergedRegion(context.getSheet(), row, pos, pos + 1, "Entregues no Período");
+		cellEntreguesNoPeriodo = XSSFSheetUtils.addCell(row, pos + 2, qtEntreguesNoPeriodo);
 
-		// ==1-(B12/B10)
 		row = context.nextRow();
-		XSSFCell resultado = XSSFSheetUtils.addCell(row, 2, "N/A", CellStylesEnum.NORMAL_ALIGN_CENTER);
-
-		if ("NUMERIC".equals(qtServicosEntregues.getCellType().name())
-				&& qtServicosEntregues.getNumericCellValue() != 0) {
-			XSSFSheetUtils.setCellFormula(resultado, //
-					String.format("1-(%s/%s)", //
-							qtServicosAtrasados.getReference(), //
-							qtServicosEntregues.getReference()), //
-					CellStylesEnum.DECIMAL5);
+		XSSFSheetUtils.addMergedRegion(context.getSheet(), row, pos, pos + 1, "Atrasados no Período");
+		cellAtrasadosNoPeriodo = XSSFSheetUtils.addCell(row, pos + 2, qtAtrasadosNoPeriodo);		
+		
+		row = context.nextRow();
+		
+		XSSFCell result = XSSFSheetUtils.addCell(row, pos + 2, "N/A", CellStylesEnum.NORMAL_ALIGN_CENTER);
+		
+		if (qtEntreguesNoPeriodo.doubleValue() > 0) {
+			XSSFSheetUtils.setCellFormula(result, String.format("1-(%s/%s)", //
+					cellAtrasadosNoPeriodo.getReference(), //
+					cellEntreguesNoPeriodo.getReference()), //
+					CellStylesEnum.DECIMAL5);			
 		}
 
-		return resultado;
+		return result;
 	}
 
 }

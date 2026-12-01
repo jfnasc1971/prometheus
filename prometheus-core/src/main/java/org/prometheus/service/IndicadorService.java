@@ -107,6 +107,7 @@ public class IndicadorService {
 
 				IndicadorContratoDTO dto = new IndicadorContratoDTO();
 
+				dto.setNuTipoIndicador(rs.getLong("nu_tipo_indicador"));
 				dto.setSgTipoIndicador(rs.getString("sg_tipo_indicador"));
 				dto.setNoTipoIndicador(rs.getString("no_tipo_indicador"));
 				dto.setVrPesoTipoIndicador(rs.getBigDecimal("vr_peso_tipo_indicador"));
@@ -292,6 +293,7 @@ public class IndicadorService {
 		StringBuilder sb = new StringBuilder();
 
 		sb.append("SELECT ");
+		sb.append("  ti.nu_tipo_indicador, ");
 		sb.append("  ti.sg_tipo_indicador, ");
 		sb.append("  ti.no_tipo_indicador, ");
 		sb.append("  gi.vr_peso_tipo_indicador, ");

@@ -302,21 +302,22 @@ public class CicloTrabalhoService {
 		sb.append("  INNER JOIN gct.gcttb010_contrato c ON c.nu_contrato = e.nu_contrato "); 
 		sb.append("  INNER JOIN gct.gcttb102_fatura f ON f.nu_fatura = ? "); 
 		sb.append("  INNER JOIN gct.gcttb088_ciclo_trabalho ct ON ct.nu_equipe = e.nu_equipe "); 
-		sb.append("  inner join gct.gcttb086_solicitacao_equipe se on ( "); 
+		sb.append("  left join gct.gcttb086_solicitacao_equipe se on ( "); 
 		sb.append("    se.nu_equipe = ct.nu_equipe "); 
-		sb.append("    and se.nu_ciclo_trabalho = ct.nu_ciclo_trabalho "); 
+		sb.append("    and se.nu_ciclo_trabalho = ct.nu_ciclo_trabalho ");
+		sb.append("    and coalesce(se.co_falha_solicitacao, 'NF') = 'NF' ");
 		sb.append("  ) "); 
-		sb.append("  inner join gct.gcttb055_servico_contrato sc on ( "); 
+		sb.append("  left join gct.gcttb055_servico_contrato sc on ( "); 
 		sb.append("    sc.nu_tipo_servico = se.nu_tipo_servico "); 
 		sb.append("    and e.nu_contrato = sc.nu_contrato "); 
+		sb.append("    AND sc.ic_servico_compoe_calculo_fns = 'S' "); 
 		sb.append("  ) "); 
 		sb.append("  left join gct.gcttb199_avlco_atndmnto_equipe a on a.nu_equipe = ct.nu_equipe and a.nu_ciclo_trabalho = ct.nu_ciclo_trabalho "); 
 		sb.append("WHERE "); 
 		sb.append("  e.nu_equipe = ? "); 
 		sb.append("  AND cast(ct.dt_alvo_ciclo_trabalho AS date) BETWEEN f.dt_inicio_fatura AND f.dt_final_fatura "); 
-		sb.append("  AND ct.co_falha_ciclo_trabalho = 'NF' "); 
+		sb.append("  AND ct.co_falha_ciclo_trabalho IN ('NF', 'SF') "); 
 		sb.append("  AND ct.nu_situacao_ciclo_trabalho = 2 "); 
-		sb.append("  AND sc.ic_servico_compoe_calculo_fns = 'S' "); 
 		sb.append("ORDER BY "); 
 		sb.append("  ct.dt_alvo_ciclo_trabalho; ");
 

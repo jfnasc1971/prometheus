@@ -7,6 +7,7 @@ import org.prometheus.enums.CellStylesEnum;
 import org.prometheus.indicador.Indicador;
 import org.prometheus.relatorios.RelatorioContext;
 import org.prometheus.utils.XSSFSheetUtils;
+import org.prometheus.utils.XSSFUtils;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Service;
 
@@ -40,7 +41,7 @@ public class IndicadorSprintIEQNP extends Indicador {
 
 		XSSFCell result = XSSFSheetUtils.addCell(row, pos + 2, "N/A", CellStylesEnum.NORMAL_ALIGN_CENTER);
 
-		if (cellNota.getReference() != null) {
+		if (XSSFUtils.isNumericValue(cellNota)) {
 			XSSFSheetUtils.setCellFormula(result,
 					String.format("%s*%s", cellNota.getReference(), cellVrAjuste.getReference()), //
 					CellStylesEnum.DECIMAL5);

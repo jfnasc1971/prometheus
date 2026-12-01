@@ -7,6 +7,7 @@ import org.apache.poi.xssf.usermodel.XSSFRow;
 import org.prometheus.dto.IndicadorContratoDTO;
 import org.prometheus.enums.CellStylesEnum;
 import org.prometheus.indicador.service.IndicadorIEQQETService;
+import org.prometheus.indicador.service.IndicadorIEQQLService;
 import org.prometheus.relatorios.RelatorioContext;
 import org.prometheus.utils.XSSFSheetUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,44 +20,44 @@ public class IndicadorIEQQET extends Indicador {
 
 	@Autowired
 	private IndicadorIEQQETService service;
-
+	
 	public IndicadorIEQQET(IndicadorContratoDTO indicador, RelatorioContext indicadorContext) {
 		super(indicador, indicadorContext);
+		pos = 1;
 	}
 
 	@Override
 	public XSSFCell calcular() {
-
 		escreverTitulo();
 
-		//
-		BigDecimal qtServicosEntregues = service.contarServicosEntregues(context.getEquipe().getNuEquipe(),
-				context.getFaturamento().getNuFatura());
-		XSSFRow row = context.nextRow();
-		XSSFSheetUtils.addMergedRegion(context.getSheet(), row, 0, 1, "Serviços Entregues");
-		XSSFCell cellQtServicosEntregues = XSSFSheetUtils.addCell(row, 2, qtServicosEntregues);
+		XSSFCell cellEntregasEfetivadas = null;
+		XSSFCell cellServicosContratados = null;
+		
+		BigDecimal qtEntregasEfetivadas = service.contarEntregasEfetivadas(context);
+		BigDecimal qtServicosContratados = service.contarServicosContratados(context, indicador);
+		
+		XSSFRow row = null;
 
-		//
-		BigDecimal qtServicosContratados = service.contarServicosContratados(context.getEquipe().getNuEquipe(),
-				context.getFaturamento().getNuFatura());
 		row = context.nextRow();
-		XSSFSheetUtils.addMergedRegion(context.getSheet(), row, 0, 1, "Serviços Contratados");
-		XSSFCell cellQtServicosContratados = XSSFSheetUtils.addCell(row, 2, qtServicosContratados);
+		XSSFSheetUtils.addMergedRegion(context.getSheet(), row, pos, pos + 1, "Entregas Efetivadas");
+		cellEntregasEfetivadas = XSSFSheetUtils.addCell(row, pos + 2, qtEntregasEfetivadas);
 
-		// =B30/B31
 		row = context.nextRow();
-		XSSFCell resultado = XSSFSheetUtils.addCell(row, 2, "N/A", CellStylesEnum.NORMAL_ALIGN_CENTER);
-
-		if ("NUMERIC".equals(cellQtServicosContratados.getCellType().name())
-				&& cellQtServicosContratados.getNumericCellValue() != 0) {
-			XSSFSheetUtils.setCellFormula(resultado, //
-					String.format("%s/%s", //
-							cellQtServicosEntregues.getReference(), //
-							cellQtServicosContratados.getReference()), //
-					CellStylesEnum.DECIMAL5);
+		XSSFSheetUtils.addMergedRegion(context.getSheet(), row, pos, pos + 1, "Serviços Contratados");
+		cellServicosContratados = XSSFSheetUtils.addCell(row, pos + 2, qtServicosContratados);		
+		
+		row = context.nextRow();
+		
+		XSSFCell result = XSSFSheetUtils.addCell(row, pos + 2, "N/A", CellStylesEnum.NORMAL_ALIGN_CENTER);
+		
+		if (qtServicosContratados.doubleValue() > 0) {
+			XSSFSheetUtils.setCellFormula(result, String.format("%s/%s", //
+					cellEntregasEfetivadas.getReference(), //
+					cellServicosContratados.getReference()), //
+					CellStylesEnum.DECIMAL5);			
 		}
 
-		return resultado;
+		return result;
 	}
 
 }

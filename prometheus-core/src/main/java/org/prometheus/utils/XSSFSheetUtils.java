@@ -17,6 +17,7 @@ import org.apache.poi.xssf.usermodel.XSSFCellStyle;
 import org.apache.poi.xssf.usermodel.XSSFRow;
 import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.prometheus.enums.CellStylesEnum;
+import org.prometheus.indicador.Indicador;
 
 public class XSSFSheetUtils {
 
@@ -33,8 +34,16 @@ public class XSSFSheetUtils {
 
 	public static final XSSFCell addCell(XSSFRow row, int pos, BigDecimal value) {
 		XSSFCell cell1 = row.createCell(pos);
-		cell1.setCellStyle(row.getSheet().getWorkbook().getCellStyleAt(CellStylesEnum.DECIMAL.index));
-		cell1.setCellValue(value == null ? BigDecimal.ZERO.doubleValue() : value.doubleValue());
+
+		if (value == null) {
+			cell1 = addCell(row, pos, Indicador.NAO_APURADO, CellStylesEnum.NORMAL_ALIGN_CENTER);
+		}
+		
+		if (value != null) {
+			cell1.setCellStyle(row.getSheet().getWorkbook().getCellStyleAt(CellStylesEnum.DECIMAL.index));
+			cell1.setCellValue(value.doubleValue());			
+		}
+		
 		return cell1;
 	}
 

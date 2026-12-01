@@ -393,14 +393,14 @@ public class AbaCalculosG4 extends Relatorio {
 					addCell(row, 9, i.getDhGeracaoIndicadorEquipe(), CellStylesEnum.DATE_TIME);
 
 					if (primeiroVinculado == null) {
-						if (i.getVrCalculoIndicador().doubleValue() == 0.0) {
+						if (i.getVrCalculoIndicador() == null) {
 							primeiroVinculado = addCell(row, 10, "N/A");
 						} else {
 							primeiroVinculado = addCell(row, 10, i.getVrCalculoIndicador(), CellStylesEnum.DECIMAL5);	
 						}
 						ultimoVinculado = primeiroVinculado;
 					} else {
-						if (i.getVrCalculoIndicador().doubleValue() == 0.0) {
+						if (i.getVrCalculoIndicador() == null) {
 							ultimoVinculado = addCell(row, 10, "N/A");
 						} else {
 							ultimoVinculado = addCell(row, 10, i.getVrCalculoIndicador(), CellStylesEnum.DECIMAL5);	

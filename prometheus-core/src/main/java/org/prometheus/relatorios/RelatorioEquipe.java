@@ -106,7 +106,6 @@ public class RelatorioEquipe extends Relatorio {
 				if (!(new File("equipes.txt")).exists() && !(new File("contratos.txt")).exists()) {
 					mensagemErro = "Erro! Nao foi encontrado o arquivo equipes.txt ou contratos.txt :(";
 				}
-				;
 
 				if (mensagemErro != null) {
 					System.out.println();
@@ -196,7 +195,7 @@ public class RelatorioEquipe extends Relatorio {
 
 		wb.setForceFormulaRecalculation(true);
 
-		LOG.info(equipe.getNuContrato() + " - " + equipe.getNoContrato() + //
+		LOG.info(equipe.getNuContrato() + " - " + equipe.getCoContrato() + //
 				" - " + equipe.getNuEquipe() + " - " + equipe.getCoEquipe() + //
 				" - " + equipe.getNoTipoGrupo() + //
 				" - " + equipe.getIcTipoAtendimento());
@@ -270,7 +269,7 @@ public class RelatorioEquipe extends Relatorio {
 				if (!isTipoGrupoG4) {
 					AbaCalculosAcionamentoPerfil calculos = AppConfig.getApplicationContext()
 							.getBean(AbaCalculosAcionamentoPerfil.class);
-					calculos.gerar(wb, coEquipe, faturamentos, insumos);
+					insumos = calculos.gerar(wb, coEquipe, faturamentos);
 				}
 
 				if (isTipoGrupoG4) {
@@ -298,21 +297,21 @@ public class RelatorioEquipe extends Relatorio {
 		//
 		// Serviços (SOMENTE ACIONAMENTO)
 		//
-		if (TipoAtendimentoEnum.ACIONAMENTO.SIGLA.equals(equipe.getIcTipoAtendimento())) {
-
-			if (DistribuicaoProfissionalEnum.GLOBAL.SIGLA.equals(equipe.getIcDistribuiProfissional())) {
-				AbaServicosAcionamento servicos = AppConfig.getApplicationContext()
-						.getBean(AbaServicosAcionamento.class);
-				servicos.write(wb, coEquipe, faturamentos);
-			}
-
-			if (DistribuicaoProfissionalEnum.PERFIL.SIGLA.equals(equipe.getIcDistribuiProfissional())) {
-				AbaServicosAcionamentoPerfil servicos = AppConfig.getApplicationContext()
-						.getBean(AbaServicosAcionamentoPerfil.class);
-				servicos.write(wb, coEquipe, faturamentos);
-			}
-
-		}
+//		if (TipoAtendimentoEnum.ACIONAMENTO.SIGLA.equals(equipe.getIcTipoAtendimento())) {
+//
+//			if (DistribuicaoProfissionalEnum.GLOBAL.SIGLA.equals(equipe.getIcDistribuiProfissional())) {
+//				AbaServicosAcionamento servicos = AppConfig.getApplicationContext()
+//						.getBean(AbaServicosAcionamento.class);
+//				servicos.write(wb, coEquipe, faturamentos);
+//			}
+//
+//			if (DistribuicaoProfissionalEnum.PERFIL.SIGLA.equals(equipe.getIcDistribuiProfissional())) {
+//				AbaServicosAcionamentoPerfil servicos = AppConfig.getApplicationContext()
+//						.getBean(AbaServicosAcionamentoPerfil.class);
+//				servicos.write(wb, coEquipe, faturamentos);
+//			}
+//
+//		}
 
 		XSSFCell cellValorDevido = null;
 
@@ -357,7 +356,7 @@ public class RelatorioEquipe extends Relatorio {
 				File.separator + //
 				equipe.getNoTipoGrupo();
 		
-		//dir="";
+		dir="";
 		(new File(PATH + "/" + dir)).mkdirs();
 
 		File file = new File(PATH + "/" + dir + "/SIGCT_MemoriaCalculo_" + equipe.getCoEquipe() + ".xlsx");

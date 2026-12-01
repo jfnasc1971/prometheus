@@ -15,7 +15,6 @@ import org.prometheus.relatorios.Relatorio;
 import org.prometheus.relatorios.RelatorioEquipe;
 import org.springframework.stereotype.Component;
 
-import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 
 @Component
 public class AbaCalculoValorDevido extends Relatorio {
@@ -23,7 +22,7 @@ public class AbaCalculoValorDevido extends Relatorio {
 	private static final int LAYOUT_COLUMNS_COUNT = 14;
 
 	public XSSFCell write(XSSFWorkbook workBook, String coEquipe, List<FaturamentoDTO> faturamentos,
-			Map<Long, InsumosFaturamentoDTO> insumos) throws InvalidFormatException, IOException {
+			Map<Long, InsumosFaturamentoDTO> insumos) throws IOException {
 
 		carregarFontes(workBook);
 

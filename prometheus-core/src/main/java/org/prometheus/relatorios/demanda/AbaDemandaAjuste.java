@@ -14,7 +14,6 @@ import org.prometheus.relatorios.RelatorioDemanda;
 import org.prometheus.utils.XSSFSheetUtils;
 import org.springframework.stereotype.Component;
 
-import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 
 @Component
 public class AbaDemandaAjuste extends Relatorio {
@@ -24,7 +23,7 @@ public class AbaDemandaAjuste extends Relatorio {
 	private static final int LAYOUT_COLUMNS_COUNT = 14;
 
 	public XSSFCell write(XSSFWorkbook workBook, String coDemanda, XSSFCell cellValorDevido,
-			XSSFCell cellValorPagamentos) throws InvalidFormatException, IOException {
+			XSSFCell cellValorPagamentos) throws IOException {
 
 		carregarFontes(workBook);
 

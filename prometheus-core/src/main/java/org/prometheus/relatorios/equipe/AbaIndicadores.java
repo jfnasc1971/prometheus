@@ -21,7 +21,6 @@ import org.prometheus.utils.XSSFSheetUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 
 @Component
 public class AbaIndicadores extends Relatorio {
@@ -40,7 +39,7 @@ public class AbaIndicadores extends Relatorio {
 	@Autowired
 	private FaixaIndicadorService faixaIndicadorService;
 
-	public void write(XSSFWorkbook workBook, String coEquipe) throws InvalidFormatException, IOException {
+	public void write(XSSFWorkbook workBook, String coEquipe) throws IOException {
 
 		EquipeDTO equipe = equipeService.findBy(coEquipe);
 

@@ -37,7 +37,6 @@ import org.prometheus.utils.XSSFSheetUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 
 @Component
 public class AbaCalculosSprint extends Relatorio {
@@ -75,7 +74,7 @@ public class AbaCalculosSprint extends Relatorio {
     private Map<Long, List<XSSFCell>> indicadoresValorAgregado;
 
     public Map<Long, InsumosFaturamentoDTO> gerar(XSSFWorkbook wb, String coEquipe, List<FaturamentoDTO> faturamentos)
-            throws InvalidFormatException, IOException {
+            throws IOException {
 
         indicadoresProdutividade = new LinkedHashMap<Long, List<XSSFCell>>();
         indicadoresQualideProduto = new LinkedHashMap<Long, List<XSSFCell>>();

@@ -33,7 +33,6 @@ import org.prometheus.utils.XSSFSheetUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 
 @Component
 public class AbaCalculosAcionamento extends Relatorio {
@@ -60,7 +59,7 @@ public class AbaCalculosAcionamento extends Relatorio {
 	private RelatorioContext context;
 	
 	public Map<Long, InsumosFaturamentoDTO> write(XSSFWorkbook wb, String coEquipe, List<FaturamentoDTO> faturamentos)
-			throws InvalidFormatException, IOException {
+			throws IOException {
 
 		Map<Long, InsumosFaturamentoDTO> result = new LinkedHashMap<Long, InsumosFaturamentoDTO>();
 

@@ -14,7 +14,6 @@ import org.prometheus.utils.XSSFSheetUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 
 @Component
 public class AbaServicosExtraAusencias extends Relatorio {
@@ -24,7 +23,7 @@ public class AbaServicosExtraAusencias extends Relatorio {
     @Autowired
     private AusenciaExtraFaturamentoService ausenciaExtraService;
 
-    public void write(XSSFWorkbook workBook, String coEquipe) throws InvalidFormatException, IOException {
+    public void write(XSSFWorkbook workBook, String coEquipe) throws IOException {
 
         carregarFontes(workBook);
 

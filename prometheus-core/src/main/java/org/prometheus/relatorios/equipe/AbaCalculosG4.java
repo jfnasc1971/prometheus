@@ -32,7 +32,6 @@ import org.prometheus.utils.XSSFSheetUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 
 @Component
 public class AbaCalculosG4 extends Relatorio {
@@ -65,7 +64,7 @@ public class AbaCalculosG4 extends Relatorio {
 	Map<Long, List<XSSFCell>> listaIEQDES = null;
 
 	public void write(XSSFWorkbook wb, String coEquipe, List<FaturamentoDTO> faturamentos,
-			Map<Long, InsumosFaturamentoDTO> insumos) throws InvalidFormatException, IOException {
+			Map<Long, InsumosFaturamentoDTO> insumos) throws IOException {
 
 		EquipeDTO equipe = equipeService.findBy(coEquipe);
 

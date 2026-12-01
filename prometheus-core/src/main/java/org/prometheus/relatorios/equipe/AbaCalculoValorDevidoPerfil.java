@@ -20,7 +20,6 @@ import org.prometheus.utils.XSSFUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 
 @Component
 public class AbaCalculoValorDevidoPerfil extends Relatorio {
@@ -31,7 +30,7 @@ public class AbaCalculoValorDevidoPerfil extends Relatorio {
     private CalculoValorDevidoService service;
 
     public XSSFCell write(XSSFWorkbook workBook, String coEquipe, List<FaturamentoDTO> faturamentos,
-            Map<Long, InsumosFaturamentoDTO> insumos) throws InvalidFormatException, IOException {
+            Map<Long, InsumosFaturamentoDTO> insumos) throws IOException {
 
         carregarFontes(workBook);
 

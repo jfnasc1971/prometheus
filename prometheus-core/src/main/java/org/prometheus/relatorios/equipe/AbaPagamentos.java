@@ -17,7 +17,6 @@ import org.prometheus.service.TermoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 
 @Component
 public class AbaPagamentos extends Relatorio {
@@ -30,7 +29,7 @@ public class AbaPagamentos extends Relatorio {
 	@Autowired
 	private EquipeService equipeService;
 
-	public XSSFCell write(XSSFWorkbook workBook, String coEquipe) throws InvalidFormatException, IOException {
+	public XSSFCell write(XSSFWorkbook workBook, String coEquipe) throws IOException {
 
 		EquipeDTO equipe = equipeService.findBy(coEquipe);
 

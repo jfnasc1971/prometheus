@@ -12,6 +12,7 @@
     <jdk.version>1.8</jdk.version>
     <spring.version>4.3.30.RELEASE</spring.version>
     <poi.version>4.1.2</poi.version>
+    <log4j.version>2.24.3</log4j.version>
   </properties>
 
   <modules>

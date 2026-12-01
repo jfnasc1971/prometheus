@@ -45,7 +45,6 @@ import org.prometheus.utils.XSSFUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 
 @Component
 public class AbaCalculosSprintPerfil extends Relatorio {
@@ -94,11 +93,10 @@ public class AbaCalculosSprintPerfil extends Relatorio {
 	 * @param coEquipe
 	 * @param faturamentos
 	 * @return
-	 * @throws InvalidFormatException
 	 * @throws IOException
 	 */
 	public Map<Long, InsumosFaturamentoDTO> gerar(XSSFWorkbook wb, String coEquipe, List<FaturamentoDTO> faturamentos)
-			throws InvalidFormatException, IOException {
+			throws IOException {
 
 		Map<Long, InsumosFaturamentoDTO> result = new LinkedHashMap<Long, InsumosFaturamentoDTO>();
 

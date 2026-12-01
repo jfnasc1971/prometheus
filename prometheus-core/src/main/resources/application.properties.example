@@ -1,0 +1,11 @@
+# Credenciais do banco: NÃO grave senhas nos arquivos application-*.properties.
+# Elas são lidas de variáveis de ambiente (ou de -Dvariavel=valor na linha de comando):
+#
+#   export PROMETHEUS_DB_USER=gct          # opcional; padrão: gct
+#   export PROMETHEUS_DB_PASSWORD=********  # obrigatório
+#
+# O perfil é escolhido com -Dspring.profiles.active=<local|des|tqs> (padrão: local).
+spring.datasource.url=jdbc:postgresql://<host>:5432/<banco>?sslmode=disable
+spring.datasource.username=${PROMETHEUS_DB_USER:gct}
+spring.datasource.password=${PROMETHEUS_DB_PASSWORD}
+spring.datasource.driver=org.postgresql.Driver

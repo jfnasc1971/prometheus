@@ -19,7 +19,13 @@ if [ ! -d $logdir ];then
 fi
 logfile="${logdir}/${filename}.messages"
 
-export PGPASSWORD="postgres" 
+# A senha vem de PGPASSWORD (export PGPASSWORD=...) ou do arquivo ~/.pgpass.
+# Nunca grave senhas neste script.
+if [ -z "$PGPASSWORD" ] && [ ! -f "$HOME/.pgpass" ]; then
+  echo "Defina PGPASSWORD ou configure ~/.pgpass antes de executar."
+  exit 1
+fi
+
 #psql -h localhost -U postgres gctdes01 <$1 2>&1 | tee $logfile
 #psql -h localhost -U postgres gctdes02 < $1 2>&1 | tee $logfile
 #psql -h localhost -U postgres gctprd01 < $1 2>&1 | tee $logfile
@@ -28,7 +34,6 @@ export PGPASSWORD="postgres"
 psql -h sigct.fabrica -U postgres gctprd01 < $1 2>&1 | tee $logfile
 
 # Ambientes CAIXA
-export PGPASSWORD="gct"
 
 # sctdeapllx0017.df.caixa
 #psql -h sctdedadlx0015.df.caixa -p 5432 -U gct sigcttqs< $1 2>&1 | tee $logfile
@@ -37,7 +42,6 @@ export PGPASSWORD="gct"
 #psql -h sctdedadlx0012.df.caixa -p 5432 -U gct sigctdes< $1 2>&1 | tee $logfile
 
 #
-export PGPASSWORD="gcdv"
 #psql -h 10.55.1.11 -p 5432 -U gcdv posprd01< $1 2>&1 | tee $logfile 
 
 echo -e "\n-------------------------------------------------------"

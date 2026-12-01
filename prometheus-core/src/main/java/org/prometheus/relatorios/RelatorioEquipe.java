@@ -17,6 +17,7 @@ import org.apache.logging.log4j.Logger;
 import org.apache.poi.xssf.usermodel.XSSFCell;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.prometheus.AppConfig;
+import org.prometheus.EquipeIgnoradaException;
 import org.prometheus.PrometheusException;
 import org.prometheus.dto.EquipeDTO;
 import org.prometheus.dto.FaturamentoDTO;
@@ -66,6 +67,7 @@ public class RelatorioEquipe extends Relatorio {
 	private static final String SITUACAO_OK = "OK";
 	private static final String SITUACAO_SEM_FATURAMENTO = "SEM FATURAMENTO";
 	private static final String SITUACAO_NAO_ENCONTRADA = "EQUIPE NAO ENCONTRADA";
+	private static final String SITUACAO_IGNORADA = "IGNORADA (Milheiros não implementado)";
 
 	private final Map<String, String> situacoes = new LinkedHashMap<String, String>();
 
@@ -194,6 +196,8 @@ public class RelatorioEquipe extends Relatorio {
 			situacoes.put(coEquipe, falhas == 0 ? SITUACAO_OK
 					: SITUACAO_OK + " (com " + falhas + " fórmula(s) inválida(s); ver WARN no log)");
 
+		} catch (EquipeIgnoradaException e) {
+			situacoes.put(coEquipe, SITUACAO_IGNORADA);
 		} catch (Exception e) {
 			registrarErro(coEquipe, e);
 		}
@@ -211,13 +215,15 @@ public class RelatorioEquipe extends Relatorio {
 
 	/** @return true se não houve erro */
 	private boolean imprimirResumo() {
-		int ok = 0, semFaturamento = 0, erros = 0, outros = 0;
+		int ok = 0, semFaturamento = 0, ignoradas = 0, erros = 0, outros = 0;
 
 		for (String situacao : situacoes.values()) {
 			if (situacao.startsWith(SITUACAO_OK)) {
 				ok++;
 			} else if (situacao.equals(SITUACAO_SEM_FATURAMENTO)) {
 				semFaturamento++;
+			} else if (situacao.equals(SITUACAO_IGNORADA)) {
+				ignoradas++;
 			} else if (situacao.startsWith("ERRO")) {
 				erros++;
 			} else {
@@ -233,8 +239,8 @@ public class RelatorioEquipe extends Relatorio {
 			System.out.println(e.getKey() + ": " + e.getValue());
 		}
 		System.out.println("----------------------------------------------------");
-		System.out.println(String.format("%d gerada(s), %d sem faturamento, %d não encontrada(s), %d com erro", //
-				ok, semFaturamento, outros, erros));
+		System.out.println(String.format("%d gerada(s), %d sem faturamento, %d ignorada(s), %d não encontrada(s), %d com erro", //
+				ok, semFaturamento, ignoradas, outros, erros));
 		System.out.println(erros == 0 ? "Encerrado! :)" : "Encerrado COM ERROS :(");
 
 		return erros == 0;
@@ -262,6 +268,14 @@ public class RelatorioEquipe extends Relatorio {
 		if (Utils.isEmpty(equipe)) {
 			LOG.info(String.format("A equipe informada %s não existe.", coEquipe));
 			return null;
+		}
+
+		// Milheiros é um tipo de contratação ainda não implementado: a equipe é ignorada.
+		if (equipe.isMilheiros()) {
+			String msg = String.format("A equipe %s é do tipo Milheiros, ainda não implementado; equipe ignorada.",
+					coEquipe);
+			LOG.info(msg);
+			throw new EquipeIgnoradaException(msg);
 		}
 
 		File file = createFile(equipe);

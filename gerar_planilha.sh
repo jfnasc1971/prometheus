@@ -15,11 +15,6 @@ echo "----------------------------------------------------"
 echo "VALORES DE AJUSTE"
 echo "----------------------------------------------------"
 
-for f in $(find Demonstrativos -name 'SIGCT_Demonstrativo_*.xlsx');do
-  rm -f /tmp/1.txt
-  ssconvert -O 'sheet=Ajuste separator=; format=preserve' --recalc $f /tmp/1.txt &>/dev/null;
-  op="$(cat /tmp/1.txt | grep 'Valor Ajuste')";
-  echo "$f $op"|sed -e 's|"||gi'
-done;
+"$(dirname "$0")/verificar_planilha.sh" Demonstrativos
 
 echo -e "\n\n"

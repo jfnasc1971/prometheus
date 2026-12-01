@@ -325,6 +325,13 @@ A versão 2.5 (branch `feature/2.5`) não mudou nenhuma regra de cálculo. Para 
   - **Média dos indicadores misturava equipes.** Com várias equipes na mesma execução (`equipes.txt`/`contratos.txt`), a média das últimas N faturas usava faturas da equipe anterior, porque a lista ficava num componente singleton e nunca era limpa. Isso afetava a média, o desempenho e o FNS das primeiras faturas de cada equipe. A mesma correção foi aplicada à `AbaCalculosSprintPerfil`.
   - **DPEC somava só a primeira ausência** da fatura.
   - **"Vr. Extras" usava os dias de ausência** a partir do 2º lançamento.
+- **Memória de cálculo do Sprint por PERFIL** (`AbaCalculosSprintPerfil`). As correções abaixo estão cobertas pelo `AbaCalculosSprintPerfilTest`.
+  - **Valor Previsto somava as ausências.** A fórmula era `sum(Membros:APEC:DPEC)` e passou a ser `(Membros+APEC)-DPEC`. Na equipe de referência BRE202600410, o valor corrigido agora bate com o Valor Previsto dos termos na aba Pagamentos.
+  - **Ausências e extras viraram fórmula exata** `(dias/diasFatura)*preço`, no lugar do valor fixo arredondado a 5 casas.
+  - **"Tamanho" e "Qt. Membros" da sprint** começam em 0, e não mais com os dias da sprint, quando não há solicitações ou vigências.
+  - **O bloco "Solicitações" deixou de sobrescrever os "Dados da Sprint"**, o que acontecia em sprints com até 3 vigências.
+  - **A lista de indicadores é consultada uma vez por equipe**, e não mais 3 vezes por fatura.
+  - Nenhuma dessas mudanças altera o valor devido nem o ajuste.
 
 ## Pendências
 

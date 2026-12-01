@@ -2,7 +2,6 @@ package org.prometheus.relatorios.equipe;
 
 import java.io.IOException;
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -120,6 +119,15 @@ public class AbaCalculosSprintPerfil extends Relatorio {
 
 		setColumnWidth(sheet, 9, 5);
 
+		// Indicadores do contrato: consultados uma vez por equipe, só se alguma fatura considera FNS
+		List<IndicadorContratoDTO> indicadores = new ArrayList<IndicadorContratoDTO>();
+		for (FaturamentoDTO faturamento : faturamentos) {
+			if ("S".equalsIgnoreCase(faturamento.getIcConsiderarFns())) {
+				indicadores = indicadorService.listarIndicadores(equipe.getCoEquipe(), false);
+				break;
+			}
+		}
+
 		// faturamentos
 		for (FaturamentoDTO faturamento : faturamentos) {
 
@@ -135,7 +143,7 @@ public class AbaCalculosSprintPerfil extends Relatorio {
 
 			processarFaturamento(equipe, faturamento, rowReferencia, result);
 
-			processarIndicadoresFaturamento(equipe, faturamento, rowReferencia, result);
+			processarIndicadoresFaturamento(equipe, faturamento, rowReferencia, result, indicadores);
 
 		}
 
@@ -143,7 +151,7 @@ public class AbaCalculosSprintPerfil extends Relatorio {
 	}
 
 	private void processarIndicadoresFaturamento(EquipeDTO equipe, FaturamentoDTO faturamento, XSSFRow rowReferencia,
-			Map<Long, InsumosFaturamentoDTO> result) {
+			Map<Long, InsumosFaturamentoDTO> result, List<IndicadorContratoDTO> indicadores) {
 
 		/**
 		 * Indicadores
@@ -160,8 +168,6 @@ public class AbaCalculosSprintPerfil extends Relatorio {
 		 * Indicadores
 		 */
 		if ("S".equalsIgnoreCase(faturamento.getIcConsiderarFns())) {
-
-			List<IndicadorContratoDTO> indicadores = indicadorService.listarIndicadores(equipe.getCoEquipe(), false);
 
 			XSSFRow row = context.nextRow();
 
@@ -180,7 +186,7 @@ public class AbaCalculosSprintPerfil extends Relatorio {
 
 			context.addEmptyRow();
 
-			processarCiclosTrabalho(equipe, faturamento, result);
+			processarCiclosTrabalho(equipe, faturamento, result, indicadores);
 
 			processarMediaIndicadores(equipe, faturamento, result, indicadores, rowNum);
 		}
@@ -301,7 +307,7 @@ public class AbaCalculosSprintPerfil extends Relatorio {
 	}
 
 	private int processarCiclosTrabalho(EquipeDTO equipe, FaturamentoDTO faturamento,
-			Map<Long, InsumosFaturamentoDTO> result) {
+			Map<Long, InsumosFaturamentoDTO> result, List<IndicadorContratoDTO> indicadores) {
 
 		context.addEmptyRow();
 
@@ -360,7 +366,7 @@ public class AbaCalculosSprintPerfil extends Relatorio {
 
 					row = context.nextRow();
 					XSSFSheetUtils.addCell(row, 0, "Tamanho");
-					XSSFCell cellTamanho = XSSFSheetUtils.addCell(row, 1, ciclo.getQtDiasSprint());
+					XSSFCell cellTamanho = XSSFSheetUtils.addCell(row, 1, BigDecimal.ZERO);
 
 					row = context.nextRow();
 					XSSFSheetUtils.addCell(row, 0, "Falha Caixa");
@@ -369,13 +375,15 @@ public class AbaCalculosSprintPerfil extends Relatorio {
 
 					row = context.nextRow();
 					XSSFSheetUtils.addCell(row, 0, "Qt. Membros");
-					XSSFCell cellQtMembrosCiclo = XSSFSheetUtils.addCell(row, 1, ciclo.getQtDiasSprint());
+					XSSFCell cellQtMembrosCiclo = XSSFSheetUtils.addCell(row, 1, BigDecimal.ZERO);
 
 					row = context.nextRow();
 					XSSFSheetUtils.addCell(row, 0, "Qt. Dias Sprint.");
 					XSSFSheetUtils.addCell(row, 1, ciclo.getQtDiasSprint());
 
 					context.addEmptyRow();
+
+					int rowFimDadosSprint = context.getRownum();
 
 					context.setRownum(rowInicioDados + 1);
 
@@ -434,9 +442,13 @@ public class AbaCalculosSprintPerfil extends Relatorio {
 					}
 
 					/**
-					 * SOLICITACOES
+					 * SOLICITACOES (abaixo dos dados da sprint e das vigências, o que terminar depois)
 					 */
-					context.addEmptyRow();
+					if (context.getRownum() < rowFimDadosSprint) {
+						context.setRownum(rowFimDadosSprint);
+					} else {
+						context.addEmptyRow();
+					}
 
 					row = context.nextRow();
 
@@ -498,9 +510,6 @@ public class AbaCalculosSprintPerfil extends Relatorio {
 					XSSFSheetUtils.addMergedRegion(context.getSheet(), row, pos, pos + 2, //
 							"INDICADORES DA SPRINT", CellStylesEnum.LIGHT_GREY_ALIGN_CENTER_BOLD);
 
-					List<IndicadorContratoDTO> indicadores = indicadorService.listarIndicadores(equipe.getCoEquipe(),
-							false);
-
 					for (IndicadorContratoDTO indicador : indicadores) {
 						Indicador indicadorImpl = indicadorSprintFactory.get(indicador, context);
 						XSSFCell vrIndicador = indicadorImpl.calcular();
@@ -521,16 +530,14 @@ public class AbaCalculosSprintPerfil extends Relatorio {
 
 		}
 
-		apurarIndicadores(equipe, faturamento);
+		apurarIndicadores(faturamento, indicadores);
 
 		context.addEmptyRow();
 
 		return context.getRownum();
 	}
 
-	private void apurarIndicadores(EquipeDTO equipe, FaturamentoDTO faturamento) {
-
-		List<IndicadorContratoDTO> indicadores = indicadorService.listarIndicadores(equipe.getCoEquipe(), false);
+	private void apurarIndicadores(FaturamentoDTO faturamento, List<IndicadorContratoDTO> indicadores) {
 
 		for (IndicadorContratoDTO indicador : indicadores) {
 
@@ -601,7 +608,7 @@ public class AbaCalculosSprintPerfil extends Relatorio {
 		row = context.nextRow();
 		addCell(row, 0, faturamento.getDtInicioFatura());
 		addCell(row, 1, faturamento.getDtFinalFatura());
-		addCell(row, 2, faturamento.getQtDiasFaturamento(), CellStylesEnum.DECIMAL);
+		XSSFCell cellQtDiasFaturamento = addCell(row, 2, faturamento.getQtDiasFaturamento(), CellStylesEnum.DECIMAL);
 
 		context.nextRow();
 
@@ -644,33 +651,28 @@ public class AbaCalculosSprintPerfil extends Relatorio {
 
 				addCell(row, 0, ausenciaExtra.getDhInclusaoInformacao());
 				XSSFSheetUtils.addMergedRegion(context.getSheet(), row, 1, 3, ausenciaExtra.getDePerfil());
-				addCell(row, 4, vrPrecoGrupo);
-				addCell(row, 5, ausenciaExtra.getQtDiaAusencia());
-				addCell(row, 6, ausenciaExtra.getQtDiaServicoExtra());
+				XSSFCell cellVrPrecoGrupo = addCell(row, 4, vrPrecoGrupo);
+				XSSFCell cellQtDiaAusencia = addCell(row, 5, ausenciaExtra.getQtDiaAusencia());
+				XSSFCell cellQtDiaServicoExtra = addCell(row, 6, ausenciaExtra.getQtDiaServicoExtra());
 
+				// Vr. = (dias / dias da fatura) * preço, como fórmula (igual ao acionamento por perfil)
 				if (!BigDecimal.ZERO.equals(ausenciaExtra.getQtDiaAusencia()) && vrPrecoGrupo != null) {
+					cellFinalVrAusencias = addCell(row, 7, Indicador.NAO_APURADO);
+					setCellFormula(cellFinalVrAusencias, String.format("(%s/%s)*%s", //
+							cellQtDiaAusencia.getReference(), cellQtDiasFaturamento.getReference(),
+							cellVrPrecoGrupo.getReference()), CellStylesEnum.DECIMAL);
 					if (cellInicioVrAusencias == null) {
-						cellInicioVrAusencias = addCell(row, 7, vrPrecoGrupo.multiply(//
-								ausenciaExtra.getQtDiaAusencia().divide(faturamento.getQtDiasFaturamento(), 5,
-										RoundingMode.HALF_UP)));
-						cellFinalVrAusencias = cellInicioVrAusencias;
-					} else {
-						cellFinalVrAusencias = addCell(row, 7, vrPrecoGrupo.multiply(//
-								ausenciaExtra.getQtDiaAusencia().divide(faturamento.getQtDiasFaturamento(), 5,
-										RoundingMode.HALF_UP)));
+						cellInicioVrAusencias = cellFinalVrAusencias;
 					}
 				}
 
 				if (!BigDecimal.ZERO.equals(ausenciaExtra.getQtDiaServicoExtra()) && vrPrecoGrupo != null) {
+					cellFinalVrExtras = addCell(row, 8, Indicador.NAO_APURADO);
+					setCellFormula(cellFinalVrExtras, String.format("(%s/%s)*%s", //
+							cellQtDiaServicoExtra.getReference(), cellQtDiasFaturamento.getReference(),
+							cellVrPrecoGrupo.getReference()), CellStylesEnum.DECIMAL);
 					if (cellInicioVrExtras == null) {
-						cellInicioVrExtras = addCell(row, 8, vrPrecoGrupo.multiply(//
-								ausenciaExtra.getQtDiaServicoExtra().divide(faturamento.getQtDiasFaturamento(), 5,
-										RoundingMode.HALF_UP)));
-						cellFinalVrExtras = cellInicioVrExtras;
-					} else {
-						cellFinalVrExtras = addCell(row, 8, vrPrecoGrupo.multiply(//
-								ausenciaExtra.getQtDiaServicoExtra().divide(faturamento.getQtDiasFaturamento(), 5,
-										RoundingMode.HALF_UP)));
+						cellInicioVrExtras = cellFinalVrExtras;
 					}
 				}
 			}
@@ -798,7 +800,7 @@ public class AbaCalculosSprintPerfil extends Relatorio {
 			row = context.nextRow();
 
 			addCell(row, pos - 2, "Valor Previsto", CellStylesEnum.NORMAL_ALIGN_CENTER_BOLD);
-			setCellFormula(context.getSheet(), row, String.format("sum(%s:%s:%s)", //
+			setCellFormula(context.getSheet(), row, String.format("(%s+%s)-%s", //
 					cellVrMembros.getReference(), cellVrExtras.getReference(), cellVrAusencias.getReference()), pos - 1, //
 					CellStylesEnum.DECIMAL);
 

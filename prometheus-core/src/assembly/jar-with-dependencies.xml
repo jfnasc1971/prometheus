@@ -27,6 +27,13 @@
       <outputDirectory>/</outputDirectory>
       <useProjectArtifact>true</useProjectArtifact>
       <unpack>true</unpack>
+      <unpackOptions>
+        <excludes>
+          <!-- descritor de plugin do Maven que vem no jar do xmlbeans (dependência do POI);
+               sem isso o Maven avisa "rogue Maven Plugin metadata" ao instalar o jar -->
+          <exclude>META-INF/maven/plugin.xml</exclude>
+        </excludes>
+      </unpackOptions>
       <scope>runtime</scope>
     </dependencySet>
   </dependencySets>

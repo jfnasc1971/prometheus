@@ -72,12 +72,12 @@ prometheus/
 
 | Item | Versão |
 |---|---|
-| Java para **executar** | **JDK 8**. O Spring 4 não roda no Java 17/21 sem `--add-opens java.base/java.lang=ALL-UNNAMED`. |
-| Java para **compilar e testar** | 8 ou mais recente. Nos testes, o `--add-opens` é aplicado automaticamente em JDK 9+. |
-| Maven | 3.x |
+| Java para **executar** | **JDK 8** (padrão dos scripts). Desde o Spring 5.3, o jar também roda em Java 17/21. |
+| Java para **compilar e testar** | 8 ou mais recente; o código continua compilado para Java 8. |
+| Maven / Ant | Maven 3.10.2 e Ant 1.10.18 (as mais novas que rodam em Java 8) |
 | Banco | PostgreSQL do SIGCT (schema `gct`) |
 
-Principais bibliotecas: Spring 4.3.30 (só para injeção de dependências), Apache POI 4.1.2, log4j 2.24.3, PostgreSQL JDBC 42.7.4 e commons-dbcp2 2.12.0.
+Principais bibliotecas, todas nas versões mais novas que suportam Java 8: Spring 5.3.39 (só injeção de dependências e JDBC), Apache POI 5.5.1, log4j 2.26.1, PostgreSQL JDBC 42.7.15 e commons-dbcp2 2.14.0. Testes: JUnit 5.14.5 e Mockito 4.11.0.
 
 ## Configuração
 
@@ -248,7 +248,7 @@ O `RelatorioEquipeGoldenTest` gera as planilhas de verdade e compara, célula a 
 
 - **Milheiros não está implementado.** As equipes do tipo de grupo 70, hoje todas do contrato Unisys, são **ignoradas**: não geram planilha e aparecem como `IGNORADA` no resumo. As classes `AbaCalculosMilheiros` e `AbaCalculoValorDevidoMilheiros` existem, mas não estão em uso.
 - **IEQPR:** "Qt. Dias Trabalhados" é `dias + extras/membros`. As ausências são consultadas, mas não entram no cálculo, por decisão de negócio.
-- **Java 8 em execução:** o Spring 4.3 não roda em JDK 17/21 sem `--add-opens`.
+- **Java 8 como limite:** as bibliotecas estão nas últimas versões compatíveis com Java 8. Spring 6/7, POI 6, log4j 3, JUnit 6 e Mockito 5 exigem Java 11 ou 17.
 - **Conexão sem SSL:** os perfis `local`, `des` e `tqs` usam `sslmode=disable`.
 - **Memória de demanda:** `RelatorioDemanda` ainda imprime as exceções e segue em frente, sem o tratamento de erros por equipe descrito acima.
 
@@ -304,11 +304,25 @@ A versão 2.5 (branch `feature/2.5`) não mudou nenhuma regra de cálculo. Para 
 - Scripts de execução (`gerar_planilha.sh`, `gerar_planilhas.bat`, `verificar_planilha.sh`, `executar_ajuste.sh`) reunidos em `bin/`; script de build e arquivos do Ant em `build/`.
 - Removidos o POM pai (`pom.xml` da raiz) e os rascunhos `estudos.sql`, `template.sql` e `Template_Memoria_Calculo_Demanda.xlsx`. O `prometheus-core` virou um projeto Maven independente, com as versões no próprio `pom.xml`.
 
+## Versão 2.5.1
+
+- **Apache POI 4.1.2 → 5.5.1.** É a versão mais nova que ainda roda em Java 8; a 6.0 exige Java 17.
+  - O código não precisou mudar: todas as classes do POI usadas existem na 5.5.1.
+  - Validação com 9 equipes de referência: fórmulas, estilos, mesclagens e larguras idênticos.
+  - As únicas diferenças estão nos valores calculados guardados no arquivo, no 15º dígito significativo (erro relativo de até 4×10⁻¹⁵). Nenhum valor muda nos centavos, e o Excel recalcula as fórmulas ao abrir.
+- **Demais bibliotecas, nas versões mais novas que suportam Java 8:**
+  - Spring 4.3.30 → 5.3.39; removido o `spring-web`, que nenhuma classe usava.
+  - log4j 2.24.3 → 2.26.1, PostgreSQL JDBC 42.7.4 → 42.7.15, commons-dbcp2 2.12.0 → 2.14.0.
+  - JUnit 5.10.3 → 5.14.5. Mockito e Byte Buddy continuam na 4.11.0 e na 1.15.11 (o Mockito 5 exige Java 11).
+- **Plugins do Maven:** compiler 3.1 → 3.16.0, jar 3.2.2 → 3.5.1, surefire 3.2.5 → 3.6.1; assembly fixado em 3.8.0.
+- **Ferramentas de build da máquina:** Maven 3.6.1 → 3.10.2 e Ant 1.9.16 → 1.10.18 (links em `/projetos/opt`).
+- **Jar com dependências:** passou a usar um descritor próprio (`src/assembly/jar-with-dependencies.xml`) que junta os `META-INF/spring.handlers`, `spring.schemas` e `services` de todas as bibliotecas. Com o Spring 5, o descritor padrão deixava só os de um jar, e o contexto XML não carregava.
+- **Validação:** 24 testes sem falha. As 9 planilhas de referência saíram idênticas às geradas com o POI 5.5.1. O jar também roda em Java 21 com o mesmo resultado.
+
 ## Pendências
 
 - [ ] **Limpar as senhas antigas do histórico do git.** Antes, trocar as senhas no banco. A limpeza precisa usar regras específicas para as linhas de senha (`git filter-repo` com `regex:`), e não uma troca de texto simples, para não estragar o SQL do histórico.
 - [ ] Confirmar a URL do perfil `prd`, que hoje é igual à do `des`.
-- [ ] Atualizar o Spring para a versão 5.x (o que também permite rodar em Java 17+).
 - [ ] Implementar a contratação Milheiros.
 - [ ] Unificar as variantes de cálculo de Acionamento e Sprint (GLOBAL/PERFIL), depois de ampliar os testes.
 - [ ] Aplicar o tratamento de erros também ao `RelatorioDemanda`.

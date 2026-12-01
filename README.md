@@ -41,10 +41,11 @@ As planilhas usam fórmulas, não valores fixos. Assim, quem confere vê de onde
 ```
 prometheus/
 ├── pom.xml                  # POM pai (versões de Java, Spring, POI e log4j)
-├── build.xml                # build com Ant: número de build, versão, mvn install, cópia do jar
-├── build.properties         # versão (app.version) e pasta de destino do jar (/projetos/lib)
-├── build.number             # contador de builds (atualizado pelo Ant)
-├── build                    # script: ant + cópia do jar; "--tests" roda os testes; "commit 'msg'" também faz commit, push e tag
+├── build/
+│   ├── build.sh             # script: ant + cópia do jar; "--tests" roda os testes; "commit 'msg'" também faz commit, push e tag
+│   ├── build.xml            # build com Ant: número de build, versão, mvn install, cópia do jar
+│   ├── build.properties     # versão (app.version) e pasta de destino do jar (/projetos/lib)
+│   └── build.number         # contador de builds (atualizado pelo Ant)
 ├── commit                   # script: pull + commit dos arquivos rastreados + push ("./commit 'msg'")
 ├── gerar_planilha.sh        # execução no Linux (perfil local) e lista dos valores de ajuste
 ├── gerar_planilhas.bat      # execução no Windows (perfil prd)
@@ -66,7 +67,7 @@ prometheus/
     └── src/test/            # testes automatizados
 ```
 
-> Os scripts `build` e `commit` **não incluem arquivos novos** no commit: eles só os listam. Use `git add` para o que deve ir para o repositório. Isso evita enviar planilhas com dados de contrato ou arquivos com credenciais ao GitHub.
+> Os scripts `build/build.sh` e `commit` **não incluem arquivos novos** no commit: eles só os listam. Use `git add` para o que deve ir para o repositório. Isso evita enviar planilhas com dados de contrato ou arquivos com credenciais ao GitHub.
 
 ## Requisitos
 
@@ -121,16 +122,16 @@ O padrão é `/projetos/caixa/sigct/sustentacao/STRY00094927/tests/logs`. Para m
 
 ### Compilar
 
-Use o script `build`, que roda o Ant (`build.xml`):
+Use o script `build/build.sh`, que roda o Ant (`build/build.xml`). Ele pode ser chamado de qualquer pasta:
 
 ```bash
 cd /projetos/prometheus
-./build             # gera o jar sem rodar os testes
-./build --tests     # gera o jar rodando todos os testes; para se algum falhar
+./build/build.sh            # gera o jar sem rodar os testes
+./build/build.sh --tests    # gera o jar rodando todos os testes; para se algum falhar
 ```
 
 O script:
-- incrementa o `build.number`;
+- incrementa o `build/build.number`;
 - grava versão e commit em `build.properties` e `repoinfo.properties`;
 - roda `mvn clean install`;
 - copia o jar para `/projetos/lib/prometheus.jar`.
@@ -216,7 +217,7 @@ A escolha das abas é feita em `RelatorioEquipe.gerar(...)`.
 
 ```bash
 cd /projetos/prometheus
-./build --tests                  # build completo rodando todos os testes
+./build/build.sh --tests         # build completo rodando todos os testes
 mvn -pl prometheus-core test     # só os testes, sem gerar jar nem mexer no build.number
 ```
 

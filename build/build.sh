@@ -2,16 +2,21 @@
 # Build do Prometheus (Ant + Maven) e, opcionalmente, commit, push e tag da versão.
 #
 # Uso:
-#   ./build                          # só gera o jar (copiado para /projetos/lib), sem testes
-#   ./build --tests                  # gera o jar rodando todos os testes; falha se algum teste falhar
-#   ./build commit "mensagem"        # gera, faz commit dos arquivos já rastreados, push e tag
-#   ./build commit "mensagem" --tests
+#   ./build/build.sh                 # só gera o jar (copiado para /projetos/lib), sem testes
+#   ./build/build.sh --tests         # gera o jar rodando todos os testes; falha se algum teste falhar
+#   ./build/build.sh commit "mensagem"   # gera, faz commit dos arquivos já rastreados, push e tag
+#   ./build/build.sh commit "mensagem" --tests
+#
+# Pode ser chamado de qualquer pasta: o script trabalha a partir da raiz do repositório.
 #
 # --tests inclui o RelatorioEquipeGoldenTest (comparação com planilhas de referência), que
 # usa o banco: exporte PROMETHEUS_DB_PASSWORD. Sem equipes listadas em golden/equipes.csv,
 # esse teste é pulado.
 #
 # Arquivos novos (não rastreados) NÃO são incluídos automaticamente: use git add antes.
+
+# Trabalha sempre a partir da raiz do repositório
+cd "$(dirname "$0")/.." || exit 1
 
 ANT_ARGS=()
 ARGS=()
@@ -25,7 +30,7 @@ done
 set -- "${ARGS[@]}"
 
 if [ "$1" == commit ] && [ -z "$2" ]; then
-  echo "Uso: ./build commit \"mensagem do commit\""
+  echo "Uso: ./build/build.sh commit \"mensagem do commit\""
   exit 1
 fi
 
@@ -36,7 +41,7 @@ export JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8"
 
 BUILD_FILE="prometheus-core/src/main/resources/build.properties"
 
-ant "${ANT_ARGS[@]}" || { echo "Falha no build."; exit 1; }
+ant -f build/build.xml "${ANT_ARGS[@]}" || { echo "Falha no build."; exit 1; }
 
 if [ "$1" == commit ]; then
 

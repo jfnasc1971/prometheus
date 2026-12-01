@@ -1,7 +1,8 @@
 <?xml version="1.0"?>
-<project name="prometheus" default="package" basedir=".">
+<project name="prometheus" default="package" basedir="..">
 
-  <property file="build.properties" />
+  <!-- basedir = raiz do repositório; os caminhos abaixo são relativos a ela -->
+  <property file="build/build.properties" />
 
   <!-- Testes: desligados por padrão. O script build, com a opção de testes, passa skip.tests=false e golden=true -->
   <property name="skip.tests" value="true" />
@@ -44,7 +45,7 @@
 	</target>
 
 	<target name="update-build-number" depends="update-revision">
-		<buildnumber file="build.number"/>
+		<buildnumber file="build/build.number"/>
 		<echo>Build Number: ${build.number}</echo>
 
 		<propertyfile file="${basedir}/prometheus-core/src/main/resources/build.properties">

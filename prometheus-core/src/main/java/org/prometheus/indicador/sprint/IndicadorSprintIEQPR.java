@@ -30,12 +30,14 @@ public class IndicadorSprintIEQPR extends Indicador {
 	public XSSFCell calcular() {
 		escreverTitulo();
 
-		BigDecimal nuTamanhoSprint = service.calcularTamanhoSprint(context);
-		BigDecimal qtDiasSprint = service.contarDiasSprint(context);
-		BigDecimal qtMembrosSprint = service.contarMembrosSprint(context);
-		BigDecimal qtExtrasSprint = service.contarExtrasSprint(context);
-		BigDecimal qtAusenciasSprint = service.contarAusenciasSprint(context);
-		BigDecimal vrProdutividadeEsperada = service.recuperarProdutividadeEsperada(indicador, context);
+		// As consultas podem devolver nulo (ex.: sprint sem vigência de membros no período);
+		// nesse caso o valor conta como zero e o indicador fica "N/A" (não apurado).
+		BigDecimal nuTamanhoSprint = zeroSeNulo(service.calcularTamanhoSprint(context));
+		BigDecimal qtDiasSprint = zeroSeNulo(service.contarDiasSprint(context));
+		BigDecimal qtMembrosSprint = zeroSeNulo(service.contarMembrosSprint(context));
+		BigDecimal qtExtrasSprint = zeroSeNulo(service.contarExtrasSprint(context));
+		BigDecimal qtAusenciasSprint = zeroSeNulo(service.contarAusenciasSprint(context));
+		BigDecimal vrProdutividadeEsperada = zeroSeNulo(service.recuperarProdutividadeEsperada(indicador, context));
 
 		XSSFCell cellNuTamanhoSprint = null;
 		XSSFCell cellQtDiasSprint = null;
@@ -106,6 +108,10 @@ public class IndicadorSprintIEQPR extends Indicador {
 		}
 
 		return result;
+	}
+
+	private static BigDecimal zeroSeNulo(BigDecimal valor) {
+		return valor == null ? BigDecimal.ZERO : valor;
 	}
 
 }

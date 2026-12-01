@@ -103,6 +103,21 @@ class IndicadoresSprintTest {
 	}
 
 	@Test
+	void ieqpr_consultaDeMembrosNulaNaoApurado() {
+		// sprint sem vigência de membros: a consulta devolve nulo (sum sem linhas)
+		when(servicoIEQPR.calcularTamanhoSprint(any())).thenReturn(new BigDecimal("100"));
+		when(servicoIEQPR.contarDiasSprint(any())).thenReturn(new BigDecimal("10"));
+		when(servicoIEQPR.contarMembrosSprint(any())).thenReturn(null);
+		when(servicoIEQPR.contarExtrasSprint(any())).thenReturn(BigDecimal.ZERO);
+		when(servicoIEQPR.contarAusenciasSprint(any())).thenReturn(BigDecimal.ZERO);
+		when(servicoIEQPR.recuperarProdutividadeEsperada(any(), any())).thenReturn(new BigDecimal("1.5"));
+		dto.setVrLimiteMaximoIndicador(new BigDecimal("2"));
+		IndicadorSprintIEQPR ind = new IndicadorSprintIEQPR(dto, ctx);
+		ReflectionTestUtils.setField(ind, "service", servicoIEQPR);
+		assertEquals("N/A", texto(ind.calcular()));
+	}
+
+	@Test
 	void ieqpr_semMembrosNaoApurado() {
 		assertEquals("N/A", texto(ieqpr("100", "10", "0", "0", "1.5", "2")));
 	}

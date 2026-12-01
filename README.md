@@ -333,6 +333,17 @@ A versão 2.5 (branch `feature/2.5`) não mudou nenhuma regra de cálculo. Para 
   - **A lista de indicadores é consultada uma vez por equipe**, e não mais 3 vezes por fatura.
   - Nenhuma dessas mudanças altera o valor devido nem o ajuste.
 
+## Versão 2.5.3
+
+- **Sprint GLOBAL agora usa os indicadores do contrato** (`AbaCalculosSprint`).
+  - A aba passou a usar o `IndicadorSprintFactory`, como a versão Perfil. A parte comum (sprints, indicadores, média das últimas N faturas, desempenho e FNS) foi para a nova `AbaCalculosSprintBase`, herdada pela `AbaCalculosSprint` (GLOBAL) e pela `AbaCalculosSprintPerfil`.
+  - Saíram os 3 indicadores fixos e as posições fixas da aba Equipe (`J3:L5`). A média agora usa a quantidade de faturas configurada no contrato, e não mais 3 fixas.
+  - A parte que alimenta o Valor Devido GLOBAL (vigências, qt. efetiva, extras, ausências e preço) não mudou.
+  - **Efeito:** o FNS e o Valor Devido das equipes GLOBAL Sprint mudam. Nas equipes de teste, em 3 de 6 o ajuste (devido − pago) passou a ser **zero**, ou seja, o valor devido agora bate com o que o SIGCT pagou. Nas outras 3, a diferença que sobra vem de lançamentos entre faturas e não do FNS.
+  - Deixa de gerar a fórmula inválida `sum(O0:…)` em sprints sem solicitações.
+- **`IndicadorSprintIEQPR`:** não quebra mais quando a sprint não tem vigência de membros (a consulta devolve nulo); nesse caso o indicador fica N/A.
+- Testes: `AbaCalculosSprintTest` (novo) e um caso novo do IEQPR no `IndicadoresSprintTest`.
+
 ## Pendências
 
 - [ ] **Limpar as senhas antigas do histórico do git.** Antes, trocar as senhas no banco. A limpeza precisa usar regras específicas para as linhas de senha (`git filter-repo` com `regex:`), e não uma troca de texto simples, para não estragar o SQL do histórico.

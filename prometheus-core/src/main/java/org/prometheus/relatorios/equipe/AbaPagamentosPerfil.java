@@ -1,7 +1,6 @@
 package org.prometheus.relatorios.equipe;
 
 import java.math.BigDecimal;
-import java.util.List;
 import java.util.Map;
 
 import org.apache.poi.xssf.usermodel.XSSFCell;
@@ -12,135 +11,106 @@ import org.prometheus.dto.EquipeDTO;
 import org.prometheus.dto.InsumosFaturamentoDTO;
 import org.prometheus.dto.TermoDTO;
 import org.prometheus.enums.CellStylesEnum;
-import org.prometheus.relatorios.Relatorio;
-import org.prometheus.relatorios.RelatorioEquipe;
-import org.prometheus.service.EquipeService;
-import org.prometheus.service.TermoService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+/**
+ * Pagamentos para distribuição por PERFIL. Além da aba, registra em
+ * {@code insumos} o valor pago de cada fatura, usado depois no cálculo do
+ * valor devido.
+ */
 @Component
-public class AbaPagamentosPerfil extends Relatorio {
+public class AbaPagamentosPerfil extends AbaPagamentosBase {
 
-	private static final int LAYOUT_COLUMNS_COUNT = 15;
+	private static final long TERMO_AJUSTE = 12L;
+	private static final long TERMO_AJUSTE_AGIL = 21L;
 
-	@Autowired
-	private TermoService termoService;
+	private static final Coluna[] COLUNAS = { //
+			Coluna.de("Faturamento", 80), //
+			Coluna.de("Termo"), //
+			Coluna.de("Data Emissão"), //
+			Coluna.de("Valor Equipe"), //
+			Coluna.de("Qtd. de Membros"), //
+			Coluna.de("Extras"), //
+			Coluna.de("Ausências"), //
+			Coluna.de("FNS"), //
+			Coluna.de("Valor Previsto"), //
+			Coluna.de("Fatura Paga", 80), //
+			Coluna.de("Valor Termo") };
 
-	@Autowired
-	private EquipeService equipeService;
+	@Override
+	protected int quantidadeColunasLayout() {
+		return 15;
+	}
 
-	public XSSFCell gerar(XSSFWorkbook workBook, String coEquipe, Map<Long, InsumosFaturamentoDTO> insumos) throws Exception {
+	@Override
+	protected int larguraColunas() {
+		return DEFAULT_COLUMNS_WIDTH;
+	}
 
-		EquipeDTO equipe = equipeService.findBy(coEquipe);
+	@Override
+	Coluna[] colunas() {
+		return COLUNAS;
+	}
 
-		carregarFontes(workBook);
+	public XSSFCell gerar(XSSFWorkbook workBook, String coEquipe, Map<Long, InsumosFaturamentoDTO> insumos)
+			throws Exception {
+		return gerarAba(workBook, coEquipe, insumos);
+	}
 
-		carregarEstilos(workBook);
+	@Override
+	protected XSSFCell escreverTermo(XSSFSheet sheet, XSSFRow row, TermoDTO termo, EquipeDTO equipe,
+			Map<Long, InsumosFaturamentoDTO> insumos) {
 
-		XSSFSheet sheet = workBook.createSheet(RelatorioEquipe.ABA_PAGAMENTOS);
-
-		sheet.setDisplayGridlines(false);
-
-		setAllColumnsWidth(sheet, LAYOUT_COLUMNS_COUNT, DEFAULT_COLUMNS_WIDTH);
-
-		XSSFRow row = addNewRow(sheet);
+		boolean faturamento = isTermoFaturamento(termo);
 
 		int pos = 0;
 
-		addCell(row, pos++, "Faturamento", CellStylesEnum.LIGHT_GREY_ALIGN_CENTER_BOLD, 80);
-		addCell(row, pos++, "Termo", CellStylesEnum.LIGHT_GREY_ALIGN_CENTER_BOLD);
-		addCell(row, pos++, "Data Emissão", CellStylesEnum.LIGHT_GREY_ALIGN_CENTER_BOLD);
-		addCell(row, pos++, "Valor Equipe", CellStylesEnum.LIGHT_GREY_ALIGN_CENTER_BOLD);
-		addCell(row, pos++, "Qtd. de Membros", CellStylesEnum.LIGHT_GREY_ALIGN_CENTER_BOLD);
-		addCell(row, pos++, "Extras", CellStylesEnum.LIGHT_GREY_ALIGN_CENTER_BOLD);
-		addCell(row, pos++, "Ausências", CellStylesEnum.LIGHT_GREY_ALIGN_CENTER_BOLD);
-		addCell(row, pos++, "FNS", CellStylesEnum.LIGHT_GREY_ALIGN_CENTER_BOLD);
-		addCell(row, pos++, "Valor Previsto", CellStylesEnum.LIGHT_GREY_ALIGN_CENTER_BOLD);
-		addCell(row, pos++, "Fatura Paga", CellStylesEnum.LIGHT_GREY_ALIGN_CENTER_BOLD, 80);
-		addCell(row, pos++, "Valor Termo", CellStylesEnum.LIGHT_GREY_ALIGN_CENTER_BOLD);
+		addCell(row, pos++, termo.getNuFaturaGerada() + " - " + termo.getDeFatura());
+		addCell(row, pos++, termo.getCoTermo());
+		addCell(row, pos++, termo.getDhEmissaoTermo());
 
-		List<TermoDTO> termos = termoService.listar(equipe.getNuEquipe());
+		XSSFCell cellVrPrevisto = addCell(row, pos++, faturamento ? termo.getVrPrevistoEquipe() : null,
+				CellStylesEnum.DECIMAL);
 
-		XSSFCell primeiraFatura = null;
-		XSSFCell ultimaFatura = null;
+		addCell(row, pos++, faturamento ? termo.getQtMembroEquipeVigente() : null, CellStylesEnum.DECIMAL);
 
-		for (TermoDTO termo : termos) {
+		XSSFCell cellVrAcrescimo = addCell(row, pos++, faturamento ? termo.getVrAcrescimo() : null,
+				CellStylesEnum.DECIMAL);
 
-			row = addNewRow(sheet);
+		XSSFCell cellVrDecrescimo = addCell(row, pos++, faturamento ? termo.getVrDecrescimo() : null,
+				CellStylesEnum.DECIMAL);
 
-			pos = 0;
+		// FNS (sem FNS, usa 1)
+		BigDecimal fns = termo.getVrFns() == null ? BigDecimal.ONE : termo.getVrFns();
+		XSSFCell cellVrFNS = addCell(row, pos++, faturamento ? fns : null, CellStylesEnum.DECIMAL);
 
-			addCell(row, pos++, termo.getNuFaturaGerada() + " - " + termo.getDeFatura());
-			addCell(row, pos++, termo.getCoTermo());
-			addCell(row, pos++, termo.getDhEmissaoTermo());
-
-			XSSFCell cellVrPrevisto = addCell(row, pos++,
-					termo.getNuTipoTermo() == 11 ? termo.getVrPrevistoEquipe() : null, CellStylesEnum.DECIMAL);
-			
-			addCell(row, pos++, termo.getNuTipoTermo() == 11 ? termo.getQtMembroEquipeVigente() : null, CellStylesEnum.DECIMAL);
-			
-			XSSFCell cellVrAcrescimo = addCell(row, pos++,
-					termo.getNuTipoTermo() == 11 ? termo.getVrAcrescimo() : null, CellStylesEnum.DECIMAL);
-			
-			XSSFCell cellVrDecrescimo = addCell(row, pos++,
-					termo.getNuTipoTermo() == 11 ? termo.getVrDecrescimo() : null, CellStylesEnum.DECIMAL);
-
-			// FNS
-			XSSFCell cellVrFNS = null;
-			
-			if (termo.getVrFns() == null) {
-				cellVrFNS = addCell(row, pos++, termo.getNuTipoTermo() == 11 ? BigDecimal.ONE : null, CellStylesEnum.DECIMAL);
-			} else {
-				cellVrFNS = addCell(row, pos++, termo.getNuTipoTermo() == 11 ? termo.getVrFns() : null, CellStylesEnum.DECIMAL);
-			}
-			
-			// Valor Previsto
-			if (termo.getNuTipoTermo() == 11) {
-				setCellFormula(sheet, row, //
-						String.format("(%s+%s-%s)*%s", //
-								cellVrPrevisto.getReference(), //
-								cellVrAcrescimo.getReference(),
-								cellVrDecrescimo.getReference(), //
-								cellVrFNS.getReference()), //
-						pos++,CellStylesEnum.DECIMAL);
-			}
-
-			if (termo.getNuTipoTermo() == 12 || termo.getNuTipoTermo() == 21) {
-				addCell(row, pos++);
-			}
-			
-			addCell(row, pos++, termo.getNuFaturaPaga() + " - " + termo.getDeFaturaPaga());
-
-			if (primeiraFatura == null) {
-				primeiraFatura = addCell(row, pos++, termo.getVrFinanceiroTermo(),CellStylesEnum.DECIMAL);
-				ultimaFatura = primeiraFatura;
-			} else {
-				ultimaFatura = addCell(row, pos++, termo.getVrFinanceiroTermo(),CellStylesEnum.DECIMAL);
-			}
-
-			InsumosFaturamentoDTO insumo = new InsumosFaturamentoDTO();
-			insumo.setVrPago(ultimaFatura);
-			insumo.setNuFatura(termo.getNuFaturaGerada());
-			insumo.setNuEquipe(equipe.getNuEquipe());
-			
-			insumos.put(termo.getNuFaturaGerada(), insumo);
-			
+		// Valor Previsto
+		if (faturamento) {
+			setCellFormula(sheet, row, //
+					String.format("(%s+%s-%s)*%s", //
+							cellVrPrevisto.getReference(), //
+							cellVrAcrescimo.getReference(), //
+							cellVrDecrescimo.getReference(), //
+							cellVrFNS.getReference()), //
+					pos++, CellStylesEnum.DECIMAL);
 		}
 
-		row = addNewRow(sheet);
-		addCell(row, pos - 2, "TOTAL", CellStylesEnum.NORMAL_ALIGN_CENTER_BOLD);
-		XSSFCell result = addCell(row, pos - 1, "N/A");
-
-		if (primeiraFatura != null) {
-			setCellFormula(result,
-					String.format("sum(%s:%s)", //
-							primeiraFatura.getReference(), ultimaFatura.getReference()), //
-					CellStylesEnum.DECIMAL);
+		if (termo.getNuTipoTermo() == TERMO_AJUSTE || termo.getNuTipoTermo() == TERMO_AJUSTE_AGIL) {
+			addCell(row, pos++);
 		}
 
-		return result;
+		addCell(row, pos++, termo.getNuFaturaPaga() + " - " + termo.getDeFaturaPaga());
 
+		XSSFCell valorTermo = addCell(row, pos++, termo.getVrFinanceiroTermo(), CellStylesEnum.DECIMAL);
+
+		InsumosFaturamentoDTO insumo = new InsumosFaturamentoDTO();
+		insumo.setVrPago(valorTermo);
+		insumo.setNuFatura(termo.getNuFaturaGerada());
+		insumo.setNuEquipe(equipe.getNuEquipe());
+
+		insumos.put(termo.getNuFaturaGerada(), insumo);
+
+		return valorTermo;
 	}
 
 }

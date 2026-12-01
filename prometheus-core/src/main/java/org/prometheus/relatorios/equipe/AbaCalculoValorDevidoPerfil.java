@@ -13,172 +13,144 @@ import org.prometheus.dto.CalculoValorDevidoDTO;
 import org.prometheus.dto.FaturamentoDTO;
 import org.prometheus.dto.InsumosFaturamentoDTO;
 import org.prometheus.enums.CellStylesEnum;
-import org.prometheus.relatorios.Relatorio;
-import org.prometheus.relatorios.RelatorioEquipe;
 import org.prometheus.service.CalculoValorDevidoService;
 import org.prometheus.utils.XSSFUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-
+/** Cálculo do valor devido para distribuição por PERFIL: uma linha por perfil em cada fatura. */
 @Component
-public class AbaCalculoValorDevidoPerfil extends Relatorio {
+public class AbaCalculoValorDevidoPerfil extends AbaCalculoValorDevidoBase {
 
-    private static final int LAYOUT_COLUMNS_COUNT = 14;
-    
-    @Autowired
-    private CalculoValorDevidoService service;
+	private static final Coluna[] COLUNAS = { //
+			Coluna.de("Faturamento", 80), //
+			Coluna.de("Perfil"), //
+			Coluna.de("Dias Fat.", 50), //
+			Coluna.de("Preço"), //
+			Coluna.de("Qtd. Efetiva"), //
+			Coluna.de("Valor Perfil"), //
+			Coluna.de("Qtd. Dias Extras"), //
+			Coluna.de("APEC"), //
+			Coluna.de("Qtd. Dias Ausências"), //
+			Coluna.de("DPEC"), //
+			Coluna.de("Vr. Previsto"), //
+			Coluna.de("FNS", 30), //
+			Coluna.de("Vr. Financeiro") };
 
-    public XSSFCell write(XSSFWorkbook workBook, String coEquipe, List<FaturamentoDTO> faturamentos,
-            Map<Long, InsumosFaturamentoDTO> insumos) throws IOException {
+	@Autowired
+	private CalculoValorDevidoService service;
 
-        carregarFontes(workBook);
+	@Override
+	protected int larguraColunas() {
+		return 70;
+	}
 
-        carregarEstilos(workBook);
+	@Override
+	protected void ajustarLarguras(XSSFSheet sheet) {
+		setColumnWidth(sheet, 1, 120);
+	}
 
-        XSSFSheet sheet = workBook.createSheet(RelatorioEquipe.ABA_CALCULO_VALOR_DEVIDO);
+	@Override
+	protected CellStylesEnum estiloCabecalho() {
+		return CellStylesEnum.NORMAL_ALIGN_CENTER_BOLD;
+	}
 
-        sheet.setDisplayGridlines(false);
+	@Override
+	Coluna[] colunas() {
+		return COLUNAS;
+	}
 
-        setAllColumnsWidth(sheet, LAYOUT_COLUMNS_COUNT, 70);
+	@Override
+	protected String formulaValorFinanceiro() {
+		return "IF(L%s=\"N/A\",K%s,L%s*K%s)";
+	}
 
-        setColumnWidth(sheet, 1, 120);
+	public XSSFCell write(XSSFWorkbook workBook, String coEquipe, List<FaturamentoDTO> faturamentos,
+			Map<Long, InsumosFaturamentoDTO> insumos) throws IOException {
 
-        XSSFRow row = addNewRow(sheet);
+		XSSFSheet sheet = criarAba(workBook);
 
-        int pos = 0;
+		IntervaloFaturas intervalo = new IntervaloFaturas();
 
-        addCell(row, pos++, "Faturamento", CellStylesEnum.NORMAL_ALIGN_CENTER_BOLD, 80);
-        addCell(row, pos++, "Perfil", CellStylesEnum.NORMAL_ALIGN_CENTER_BOLD);
-        addCell(row, pos++, "Dias Fat.", CellStylesEnum.NORMAL_ALIGN_CENTER_BOLD, 50);
-        addCell(row, pos++, "Preço", CellStylesEnum.NORMAL_ALIGN_CENTER_BOLD);
-        addCell(row, pos++, "Qtd. Efetiva", CellStylesEnum.NORMAL_ALIGN_CENTER_BOLD);
-        addCell(row, pos++, "Valor Perfil", CellStylesEnum.NORMAL_ALIGN_CENTER_BOLD);
-        addCell(row, pos++, "Qtd. Dias Extras", CellStylesEnum.NORMAL_ALIGN_CENTER_BOLD);
-        addCell(row, pos++, "APEC", CellStylesEnum.NORMAL_ALIGN_CENTER_BOLD);
-        addCell(row, pos++, "Qtd. Dias Ausências", CellStylesEnum.NORMAL_ALIGN_CENTER_BOLD);
-        addCell(row, pos++, "DPEC", CellStylesEnum.NORMAL_ALIGN_CENTER_BOLD);
-        addCell(row, pos++, "Vr. Previsto", CellStylesEnum.NORMAL_ALIGN_CENTER_BOLD);
-        addCell(row, pos++, "FNS", CellStylesEnum.NORMAL_ALIGN_CENTER_BOLD, 30);
-        addCell(row, pos++, "Vr. Financeiro", CellStylesEnum.NORMAL_ALIGN_CENTER_BOLD);
+		int pos = quantidadeColunas();
 
-        XSSFCell primeiraFatura = null;
-        XSSFCell ultimaFatura = null;
-        XSSFCell cellQtDiasFaturamento = null;
-        XSSFCell cellVrPrecoPerfil = null;
-        XSSFCell cellQtEfetivaPerfil = null;
-        XSSFCell cellQtDiasExtraPerfil = null;
-        XSSFCell cellQtDiasAusenciaPerfil = null;
-        
-        XSSFCell cellVrPrevistoPerfil = null;
-        XSSFCell cellVrDiasExtraPerfil = null;
-        XSSFCell cellVrDiasAusenciaPerfil = null;
+		for (FaturamentoDTO faturamento : faturamentos) {
 
-        for (FaturamentoDTO faturamento : faturamentos) {
+			InsumosFaturamentoDTO insumo = insumos.get(faturamento.getNuFatura());
 
-            InsumosFaturamentoDTO insumo = insumos.get(faturamento.getNuFatura());
+			if (insumo == null) {
+				continue;
+			}
 
-            if (insumo != null) {
-                
-                List<CalculoValorDevidoDTO> valores = service.listar(insumo.getNuFatura(), insumo.getNuEquipe());
+			List<CalculoValorDevidoDTO> valores = service.listar(insumo.getNuFatura(), insumo.getNuEquipe());
 
-                for (CalculoValorDevidoDTO vigencia : valores) {
-                    row = addNewRow(sheet);
+			for (CalculoValorDevidoDTO vigencia : valores) {
+				XSSFRow row = addNewRow(sheet);
 
-                    pos = 0;
+				pos = 0;
 
-                    addCell(row, pos++, faturamento.getNuFatura() + " - " + faturamento.getDeFatura());
-                    addCell(row, pos++, vigencia.getNuPerfil() + " - " + vigencia.getDePerfil());
-                    
-                    cellQtDiasFaturamento = addCell(row, pos++, faturamento.getQtDiasFaturamento());
+				addCell(row, pos++, faturamento.getNuFatura() + " - " + faturamento.getDeFatura());
+				addCell(row, pos++, vigencia.getNuPerfil() + " - " + vigencia.getDePerfil());
 
-                    cellVrPrecoPerfil = addCell(row, pos++, vigencia.getVrPrecoGrupo(), CellStylesEnum.DECIMAL);
+				XSSFCell cellQtDiasFaturamento = addCell(row, pos++, faturamento.getQtDiasFaturamento());
 
-                    cellQtEfetivaPerfil = addCell(row, pos++, vigencia.getQtMembrosEfetiva(), CellStylesEnum.DECIMAL);
+				XSSFCell cellVrPrecoPerfil = addCell(row, pos++, vigencia.getVrPrecoGrupo(), CellStylesEnum.DECIMAL);
 
-                    cellVrPrevistoPerfil = setCellFormula(sheet, row, //
-                            String.format("%s*%s", //
-                                    cellVrPrecoPerfil.getReference(), //
-                                    cellQtEfetivaPerfil.getReference()), //
-                            pos++, //
-                            CellStylesEnum.DECIMAL);
+				XSSFCell cellQtEfetivaPerfil = addCell(row, pos++, vigencia.getQtMembrosEfetiva(),
+						CellStylesEnum.DECIMAL);
 
-                    // EXTRAS
-                    cellQtDiasExtraPerfil = addCell(row, pos++, vigencia.getQtDiasExtra(), CellStylesEnum.DECIMAL);
+				XSSFCell cellVrPrevistoPerfil = setCellFormula(sheet, row, //
+						String.format("%s*%s", //
+								cellVrPrecoPerfil.getReference(), //
+								cellQtEfetivaPerfil.getReference()), //
+						pos++, //
+						CellStylesEnum.DECIMAL);
 
-                    cellVrDiasExtraPerfil = setCellFormula(sheet, row, //
-                            String.format("(%s/%s)*%s", //
-                                    cellQtDiasExtraPerfil.getReference(), //
-                                    cellQtDiasFaturamento.getReference(), //
-                                    cellVrPrecoPerfil.getReference()), //
-                            pos++, //
-                            CellStylesEnum.DECIMAL);
+				// EXTRAS
+				XSSFCell cellQtDiasExtraPerfil = addCell(row, pos++, vigencia.getQtDiasExtra(), CellStylesEnum.DECIMAL);
 
-                    // AUSENCIAS
-                    cellQtDiasAusenciaPerfil = addCell(row, pos++, vigencia.getQtDiasAusencia(), CellStylesEnum.DECIMAL);
+				XSSFCell cellVrDiasExtraPerfil = setCellFormula(sheet, row, //
+						String.format("(%s/%s)*%s", //
+								cellQtDiasExtraPerfil.getReference(), //
+								cellQtDiasFaturamento.getReference(), //
+								cellVrPrecoPerfil.getReference()), //
+						pos++, //
+						CellStylesEnum.DECIMAL);
 
-                    cellVrDiasAusenciaPerfil = setCellFormula(sheet, row, //
-                            String.format("(%s/%s)*%s", //
-                                    cellQtDiasAusenciaPerfil.getReference(), //
-                                    cellQtDiasFaturamento.getReference(), //
-                                    cellVrPrecoPerfil.getReference()), //
-                            pos++, //
-                            CellStylesEnum.DECIMAL);
-                    
-                    // VALOR PREVISTO
-                    setCellFormula(sheet, row, //
-                            String.format("%s+%s-%s", //
-                                    cellVrPrevistoPerfil.getReference(), //
-                                    cellVrDiasExtraPerfil.getReference(), //
-                                    cellVrDiasAusenciaPerfil.getReference()), //
-                            pos++, //
-                            CellStylesEnum.DECIMAL);
-                    
-                    // FNS
-                    if (!XSSFUtils.isNumericValue(insumo.getVrFns())) {
-                        addCell(row, pos++, "N/A", CellStylesEnum.NORMAL_ALIGN_CENTER);
-                    } else {
-                    	addCell(row, pos++, BigDecimal.valueOf(insumo.getVrFns().getNumericCellValue()), CellStylesEnum.DECIMAL);
-                    }
+				// AUSENCIAS
+				XSSFCell cellQtDiasAusenciaPerfil = addCell(row, pos++, vigencia.getQtDiasAusencia(),
+						CellStylesEnum.DECIMAL);
 
-                    // J20*K20
-                    if (primeiraFatura == null) {
-                        primeiraFatura = setCellFormula(sheet, row,
-                                "IF(L%s=\"N/A\",K%s,L%s*K%s)".replaceAll("%s", String.valueOf(row.getRowNum() + 1)), //
-                                pos++, CellStylesEnum.DECIMAL);
+				XSSFCell cellVrDiasAusenciaPerfil = setCellFormula(sheet, row, //
+						String.format("(%s/%s)*%s", //
+								cellQtDiasAusenciaPerfil.getReference(), //
+								cellQtDiasFaturamento.getReference(), //
+								cellVrPrecoPerfil.getReference()), //
+						pos++, //
+						CellStylesEnum.DECIMAL);
 
-                    } else {
-                        ultimaFatura = setCellFormula(sheet, row,
-                                "IF(L%s=\"N/A\",K%s,L%s*K%s)".replaceAll("%s", String.valueOf(row.getRowNum() + 1)), //
-                                pos++, CellStylesEnum.DECIMAL);
+				// VALOR PREVISTO
+				setCellFormula(sheet, row, //
+						String.format("%s+%s-%s", //
+								cellVrPrevistoPerfil.getReference(), //
+								cellVrDiasExtraPerfil.getReference(), //
+								cellVrDiasAusenciaPerfil.getReference()), //
+						pos++, //
+						CellStylesEnum.DECIMAL);
 
-                    }                    
-                    
-                }
+				// FNS
+				if (!XSSFUtils.isNumericValue(insumo.getVrFns())) {
+					addCell(row, pos++, "N/A", CellStylesEnum.NORMAL_ALIGN_CENTER);
+				} else {
+					addCell(row, pos++, BigDecimal.valueOf(insumo.getVrFns().getNumericCellValue()),
+							CellStylesEnum.DECIMAL);
+				}
 
-            }
+				escreverValorFinanceiro(sheet, row, pos++, intervalo);
+			}
+		}
 
-        }
-
-        if (ultimaFatura == null) {
-            ultimaFatura = primeiraFatura;
-        }
-
-        row = addNewRow(sheet);
-        addCell(row, pos - 2, "TOTAL", CellStylesEnum.NORMAL_ALIGN_CENTER_BOLD);
-
-        XSSFCell result = null;
-
-        if (primeiraFatura != null) {
-            result = setCellFormula(sheet, row,
-                    String.format("sum(%s:%s)", primeiraFatura.getReference(), ultimaFatura.getReference()), //
-                    pos - 1, CellStylesEnum.DECIMAL);
-        } else {
-            result = addCell(row, pos - 1, "N/A");
-        }
-
-        return result;
-
-    }
+		return escreverTotal(sheet, pos, intervalo);
+	}
 
 }

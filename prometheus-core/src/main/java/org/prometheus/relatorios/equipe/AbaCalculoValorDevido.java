@@ -11,48 +11,56 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.prometheus.dto.FaturamentoDTO;
 import org.prometheus.dto.InsumosFaturamentoDTO;
 import org.prometheus.enums.CellStylesEnum;
-import org.prometheus.relatorios.Relatorio;
 import org.prometheus.relatorios.RelatorioEquipe;
 import org.springframework.stereotype.Component;
 
-
+/** Cálculo do valor devido para distribuição GLOBAL: uma linha por fatura. */
 @Component
-public class AbaCalculoValorDevido extends Relatorio {
+public class AbaCalculoValorDevido extends AbaCalculoValorDevidoBase {
 
-	private static final int LAYOUT_COLUMNS_COUNT = 14;
+	private static final Coluna[] COLUNAS = { //
+			Coluna.de("Faturamento", 80), //
+			Coluna.de("Qtd. Dias Fat."), //
+			Coluna.de("Preço"), //
+			Coluna.de("Qtd. Efetiva"), //
+			Coluna.de("Valor Equipe"), //
+			Coluna.de("Qtd. Dias Extras"), //
+			Coluna.de("APEC"), //
+			Coluna.de("Qtd. Dias Ausências"), //
+			Coluna.de("DPEC"), //
+			Coluna.de("Vr. Previsto Termo"), //
+			Coluna.de("FNS", 50), //
+			Coluna.de("Vr. Financeiro") };
+
+	@Override
+	protected int larguraColunas() {
+		return 60;
+	}
+
+	@Override
+	protected CellStylesEnum estiloCabecalho() {
+		return CellStylesEnum.LIGHT_GREY_ALIGN_CENTER_BOLD;
+	}
+
+	@Override
+	Coluna[] colunas() {
+		return COLUNAS;
+	}
+
+	@Override
+	protected String formulaValorFinanceiro() {
+		// J20*K20
+		return "IF(K%s=\"N/A\",J%s,J%s*K%s)";
+	}
 
 	public XSSFCell write(XSSFWorkbook workBook, String coEquipe, List<FaturamentoDTO> faturamentos,
 			Map<Long, InsumosFaturamentoDTO> insumos) throws IOException {
 
-		carregarFontes(workBook);
+		XSSFSheet sheet = criarAba(workBook);
 
-		carregarEstilos(workBook);
+		IntervaloFaturas intervalo = new IntervaloFaturas();
 
-		XSSFSheet sheet = workBook.createSheet(RelatorioEquipe.ABA_CALCULO_VALOR_DEVIDO);
-
-		sheet.setDisplayGridlines(false);
-
-		setAllColumnsWidth(sheet, LAYOUT_COLUMNS_COUNT, 60);
-
-		XSSFRow row = addNewRow(sheet);
-
-		int pos = 0;
-
-		addCell(row, pos++, "Faturamento", CellStylesEnum.LIGHT_GREY_ALIGN_CENTER_BOLD, 80);
-		addCell(row, pos++, "Qtd. Dias Fat.", CellStylesEnum.LIGHT_GREY_ALIGN_CENTER_BOLD);
-		addCell(row, pos++, "Preço", CellStylesEnum.LIGHT_GREY_ALIGN_CENTER_BOLD);
-		addCell(row, pos++, "Qtd. Efetiva", CellStylesEnum.LIGHT_GREY_ALIGN_CENTER_BOLD);
-		addCell(row, pos++, "Valor Equipe", CellStylesEnum.LIGHT_GREY_ALIGN_CENTER_BOLD);
-		addCell(row, pos++, "Qtd. Dias Extras", CellStylesEnum.LIGHT_GREY_ALIGN_CENTER_BOLD);
-		addCell(row, pos++, "APEC", CellStylesEnum.LIGHT_GREY_ALIGN_CENTER_BOLD);
-		addCell(row, pos++, "Qtd. Dias Ausências", CellStylesEnum.LIGHT_GREY_ALIGN_CENTER_BOLD);
-		addCell(row, pos++, "DPEC", CellStylesEnum.LIGHT_GREY_ALIGN_CENTER_BOLD);
-		addCell(row, pos++, "Vr. Previsto Termo", CellStylesEnum.LIGHT_GREY_ALIGN_CENTER_BOLD);
-		addCell(row, pos++, "FNS", CellStylesEnum.LIGHT_GREY_ALIGN_CENTER_BOLD, 50);
-		addCell(row, pos++, "Vr. Financeiro", CellStylesEnum.LIGHT_GREY_ALIGN_CENTER_BOLD);
-
-		XSSFCell primeiraFatura = null;
-		XSSFCell ultimaFatura = null;
+		int pos = quantidadeColunas();
 
 		for (FaturamentoDTO faturamento : faturamentos) {
 
@@ -60,7 +68,8 @@ public class AbaCalculoValorDevido extends Relatorio {
 
 			if (insumo != null) {
 
-				row = addNewRow(sheet);
+				XSSFRow row = addNewRow(sheet);
+				String linha = String.valueOf(row.getRowNum() + 1);
 
 				pos = 0;
 
@@ -73,27 +82,24 @@ public class AbaCalculoValorDevido extends Relatorio {
 							insumo.getQtEfetiva().getReference()), pos++, CellStylesEnum.DECIMAL);
 				}
 
-				setCellFormula(sheet, row, String.format("C%s*D%s", row.getRowNum() + 1, row.getRowNum() + 1), //
+				setCellFormula(sheet, row, String.format("C%s*D%s", linha, linha), //
 						pos++, CellStylesEnum.DECIMAL);
 
 				setCellFormula(sheet, row, getCellReference(RelatorioEquipe.ABA_CALCULOS, //
 						insumo.getQtDiasExtra().getReference()), pos++, CellStylesEnum.DECIMAL);
 
 				// =(C20/B20)*F20
-				setCellFormula(sheet, row,
-						String.format("(C%s/B%s)*F%s", row.getRowNum() + 1, row.getRowNum() + 1, row.getRowNum() + 1), //
+				setCellFormula(sheet, row, String.format("(C%s/B%s)*F%s", linha, linha, linha), //
 						pos++, CellStylesEnum.DECIMAL);
 
 				setCellFormula(sheet, row, getCellReference(RelatorioEquipe.ABA_CALCULOS, //
 						insumo.getQtDiasAusencia().getReference()), pos++, CellStylesEnum.DECIMAL);
 
-				setCellFormula(sheet, row,
-						String.format("(C%s/B%s)*H%s", row.getRowNum() + 1, row.getRowNum() + 1, row.getRowNum() + 1), //
+				setCellFormula(sheet, row, String.format("(C%s/B%s)*H%s", linha, linha, linha), //
 						pos++, CellStylesEnum.DECIMAL);
 
 				// E20+(G20-I20)
-				setCellFormula(sheet, row,
-						String.format("E%s+(G%s-I%s)", row.getRowNum() + 1, row.getRowNum() + 1, row.getRowNum() + 1), //
+				setCellFormula(sheet, row, String.format("E%s+(G%s-I%s)", linha, linha, linha), //
 						pos++, CellStylesEnum.DECIMAL);
 
 				if (insumo.getVrFns() != null && !"N/A".equalsIgnoreCase(insumo.getVrFns().toString())) {
@@ -104,40 +110,11 @@ public class AbaCalculoValorDevido extends Relatorio {
 					addCell(row, pos++, "N/A", CellStylesEnum.NORMAL_ALIGN_CENTER);
 				}
 
-				// J20*K20
-				if (primeiraFatura == null) {
-					primeiraFatura = setCellFormula(sheet, row,
-							"IF(K%s=\"N/A\",J%s,J%s*K%s)".replaceAll("%s", String.valueOf(row.getRowNum() + 1)), //
-							pos++, CellStylesEnum.DECIMAL);
-
-				} else {
-					ultimaFatura = setCellFormula(sheet, row,
-							"IF(K%s=\"N/A\",J%s,J%s*K%s)".replaceAll("%s", String.valueOf(row.getRowNum() + 1)), //
-							pos++, CellStylesEnum.DECIMAL);
-
-				}
+				escreverValorFinanceiro(sheet, row, pos++, intervalo);
 			}
 		}
 
-		if (ultimaFatura == null) {
-			ultimaFatura = primeiraFatura;
-		}
-
-		row = addNewRow(sheet);
-		addCell(row, pos - 2, "TOTAL", CellStylesEnum.LIGHT_GREY_ALIGN_CENTER_BOLD);
-		
-		XSSFCell result = null;
-		
-		if (primeiraFatura != null) {
-	        result = setCellFormula(sheet, row,
-	                String.format("sum(%s:%s)", primeiraFatura.getReference(), ultimaFatura.getReference()), //
-	                pos - 1, CellStylesEnum.DECIMAL);
-		} else {
-            result = addCell(row, pos - 1, "N/A");
-		}
-
-		return result;
-
+		return escreverTotal(sheet, pos, intervalo);
 	}
 
 }

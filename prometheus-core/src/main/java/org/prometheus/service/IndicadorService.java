@@ -94,7 +94,7 @@ public class IndicadorService {
             sb.append(getIndicadoresContratoDML());
     	    sb.append("  and gi.ic_aplica_indicador = ?");
             
-    		sb.append("ORDER BY ");
+    		sb.append(" ORDER BY ");
     		sb.append("  ti.nu_tipo_indicador ");
     	    
             pstmt = conn.prepareStatement(sb.toString());

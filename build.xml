@@ -30,6 +30,8 @@
 
 	<target name="package" depends="init">
 		<exec executable="${mvn.executable}" failonerror="true">
+			<arg value="-f" />
+			<arg value="${basedir}/prometheus-core/pom.xml" />
 			<arg value="-DskipTests" />
 			<arg value="-Dapp.version=${app.version}" />
 			<arg value="clean" />

@@ -32,12 +32,12 @@ public class IndicadorIEQQETService {
 			StringBuilder sb = new StringBuilder();
 			
 			sb.append("select "); 
-			sb.append("  count(*) as qt_solicitacoes "); 
+			sb.append("  count(distinct s.co_solicitacao) "); 
 			sb.append("from "); 
 			sb.append("  gct.gcttb086_solicitacao_equipe se "); 
 			sb.append("  inner join gct.gcttb102_fatura f on f.nu_fatura = ? "); 
 			sb.append("  inner join gct.gcttb087_equipe e on e.nu_equipe = se.nu_equipe "); 
-			sb.append("  inner join gct.gcttb178_amostra_solicitacao s on se.nu_solicitacao = s.nu_solicitacao "); 
+			sb.append("  inner join gct.gcttb005_solicitacao s on se.nu_solicitacao = s.nu_solicitacao "); 
 			sb.append("  inner join gct.gcttb055_servico_contrato sc on ( "); 
 			sb.append("    sc.nu_contrato = e.nu_contrato "); 
 			sb.append("    and sc.nu_tipo_grupo = e.nu_tipo_grupo "); 
@@ -49,10 +49,10 @@ public class IndicadorIEQQETService {
 			sb.append("  and ( "); 
 			sb.append("    se.co_falha_solicitacao is null "); 
 			sb.append("    or se.co_falha_solicitacao = 'NF' "); 
-			sb.append("  )"); 
-			sb.append("  and gct.gctfn316_calc_dt_prevista(s.nu_solicitacao, date(s.dh_prevista)) ");
+			sb.append("  ) "); 
+			sb.append("  and gct.gctfn316_calc_dt_prevista(s.nu_solicitacao, date(s.dh_prevista)) "); 
 			sb.append("    between f.dt_inicio_fatura and f.dt_final_fatura "); 
-			sb.append("  and s.dh_efetiva is not null; ");			
+			sb.append("  and s.dh_efetiva is not null ");		
 			
 			pstmt = conn.prepareStatement(sb.toString());
 			pstmt.setLong(1, nuFatura);
@@ -87,12 +87,12 @@ public class IndicadorIEQQETService {
 			StringBuilder sb = new StringBuilder();
 			
 			sb.append("select "); 
-			sb.append("  count(*) as qt_solicitacoes "); 
+			sb.append("  count(distinct s.co_solicitacao) "); 
 			sb.append("from "); 
 			sb.append("  gct.gcttb086_solicitacao_equipe se "); 
 			sb.append("  inner join gct.gcttb102_fatura f on f.nu_fatura = ? "); 
 			sb.append("  inner join gct.gcttb087_equipe e on e.nu_equipe = se.nu_equipe "); 
-			sb.append("  inner join gct.gcttb178_amostra_solicitacao s on se.nu_solicitacao = s.nu_solicitacao "); 
+			sb.append("  inner join gct.gcttb005_solicitacao s on se.nu_solicitacao = s.nu_solicitacao "); 
 			sb.append("  inner join gct.gcttb055_servico_contrato sc on ( "); 
 			sb.append("    sc.nu_contrato = e.nu_contrato "); 
 			sb.append("    and sc.nu_tipo_grupo = e.nu_tipo_grupo "); 
@@ -105,7 +105,7 @@ public class IndicadorIEQQETService {
 			sb.append("    se.co_falha_solicitacao is null "); 
 			sb.append("    or se.co_falha_solicitacao = 'NF' "); 
 			sb.append("  ) "); 
-			sb.append("  and gct.gctfn316_calc_dt_prevista(s.nu_solicitacao, date(s.dh_prevista)) ");
+			sb.append("  and gct.gctfn316_calc_dt_prevista(s.nu_solicitacao, date(s.dh_prevista)) "); 
 			sb.append("    between f.dt_inicio_fatura and f.dt_final_fatura "); 
 			sb.append("  and s.nu_situacao_solicitacao in ( "); 
 			sb.append("    select "); 
@@ -116,7 +116,7 @@ public class IndicadorIEQQETService {
 			sb.append("      nu_contrato = e.nu_contrato "); 
 			sb.append("      and nu_tipo_grupo = e.nu_tipo_grupo "); 
 			sb.append("      and nu_tipo_indicador = 19 "); 
-			sb.append("  ); ");			
+			sb.append("  ) ");	
 			
 			pstmt = conn.prepareStatement(sb.toString());
 			pstmt.setLong(1, nuFatura);

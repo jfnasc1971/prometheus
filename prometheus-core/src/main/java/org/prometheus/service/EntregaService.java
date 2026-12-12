@@ -290,7 +290,7 @@ public class EntregaService {
 		sb.append("    and e.nu_contrato = sc.nu_contrato ");
 		sb.append("    and e.nu_tipo_grupo = sc.nu_tipo_grupo ");
 		sb.append("  ) ");
-        sb.append("     inner join gct.gcttb102_fatura f on f.nu_fatura = ?");
+        sb.append("     inner join gct.gcttb102_fatura f on f.nu_fatura = ? ");
 		sb.append("where ");
 		sb.append("  se.nu_equipe = ? ");
 		sb.append("  and sc.ic_servico_compoe_calculo_fns = 'S' ");

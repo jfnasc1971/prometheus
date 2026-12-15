@@ -1,0 +1,86 @@
+ANÁLISE COMPARATIVA: FNS CALCULADO vs MEMÓRIA DE CÁLCULO
+=========================================================
+
+Ajuste: BRE202500127
+Equipe: 2945 (CANAIS FÍSICOS)
+Período: Julho/2025 a Novembro/2026
+Data de Análise: 15/12/2026
+
+OBJETOS IDENTIFICADOS:
+=======================
+
+1. ARQUIVO EXCEL - SIGCT_MemoriaCalculo_BRE202500127.xlsx
+   - Localização: src/prometheus-core/Demonstrativos/FOTON_03034_2023/Equipes de Grupo 01/
+   - Abas Analisadas:
+     * "Memória de Cálculo" - Contém detalhamento dos cálculos de FNS por fatura
+     * "Cálculo Valor Devido" - Contém os valores finais de FNS e valor financeiro
+   
+2. LOG DE EXECUÇÃO - ajuste_BRE202500127.log
+   - Localização: src/tests/logs/
+   - Contém os registros de execução do cálculo de FNS
+
+DISCREPÂNCIAS ENCONTRADAS:
+==========================
+
+Total de Faturas Analisadas: 17
+- Conformes: 9 faturas (53%)
+- Divergências: 6 faturas
+- Faltando Log: 2 faturas
+
+DETALHAMENTO:
+
+CONFORMES (9 FATURAS):
+  ✓ Fatura 5261  (Julho/2025)      - FNS = 0.9
+  ✓ Fatura 6434  (Agosto/2025)     - FNS = 0.9
+  ✓ Fatura 6435  (Setembro/2025)   - FNS = 0.9
+  ✓ Fatura 6441  (Março/2026)      - FNS = 1.0
+  ✓ Fatura 6442  (Abril/2026)      - FNS = 0.9
+  ✓ Fatura 6443  (Maio/2026)       - FNS = 1.0
+  ✓ Fatura 6444  (Junho/2026)      - FNS = 1.0
+  ✓ Fatura 6448  (Outubro/2026)    - FNS = 1.0
+  ✓ Fatura 6449  (Novembro/2026)   - FNS = 1.0
+
+DIVERGÊNCIAS (6 FATURAS):
+  ✗ Fatura 6437 (Novembro/2025)    - Log: 0.4 | Excel: N/A
+  ✗ Fatura 6438 (Dezembro/2025)    - Log: 0.4 | Excel: N/A
+  ✗ Fatura 6439 (Janeiro/2026)     - Log: 0.4 | Excel: N/A
+  ✗ Fatura 6445 (Julho/2026)       - Log: 0.9 | Excel: 1.0 (Célula I281)
+  ✗ Fatura 6446 (Agosto/2026)      - Log: 0.9 | Excel: 1.0 (Célula I312)
+  ✗ Fatura 6447 (Setembro/2026)    - Log: 0.9 | Excel: 1.09 (Célula I341)
+
+FALTANDO LOG (2 FATURAS):
+  ⚠ Fatura 6436 (Outubro/2025)     - FNS não encontrado no log
+  ⚠ Fatura 6440 (Fevereiro/2026)   - FNS não encontrado no log
+
+ANÁLISE DE PADRÕES:
+===================
+
+1. Período Inicial (Julho-Setembro/2025):
+   - Comportamento normal
+   - FNS = 0.9 em todas as faturas
+   - Concordância total entre log e Excel
+
+2. Período Intermediário (Outubro-Dezembro/2025):
+   - Faturas 6436 e 6440 sem FNS calculado
+   - Faturas 6437, 6438, 6439 com FNS = 0.4 no log
+   - Sem correspondência na Memória de Cálculo
+   - Coincide com aumento de membros da equipe (2 → 3)
+
+3. Período Final (Março-Novembro/2026):
+   - Estabilização com FNS predominantemente 1.0
+   - Divergências em Julho-Setembro (Faturas 6445-6447)
+   - Desempenho abaixo de faixas esperadas
+
+RECOMENDAÇÕES:
+===============
+
+1. Verificar por que Faturas 6436 e 6440 não possuem FNS no log
+2. Validar se Faturas 6437-6439 deveriam ter FNS registrados na Memória
+3. Revisar desempenho de Faturas 6445-6447
+4. Atualizar Memória de Cálculo com valores mais recentes do sistema
+5. Implementar controle de consistência entre log e Memória
+
+RELATÓRIO COMPLETO:
+====================
+Veja o arquivo: /projetos/prometheus/VALIDACAO_FNS.md
+

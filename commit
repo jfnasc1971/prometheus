@@ -1,15 +1,19 @@
 #!/bin/bash
+IFS=$'\n'
+
 git pull
 
-# if [ -z "$1" ];then
-#   echo "Erro! Informe o comentário."
-#   exit 
-# fi
+if [ ! -f 'README.md' ];then
+  echo "Arquivo README.md nao encontado."
+  exit
+fi
 
-for f in $(git ls-files --others --exclude-standard);do
-  git add $f
-done
+if [ -n "$(git ls-files --others --exclude-standard)" ];then
+  for f in $(git ls-files --others --exclude-standard);do
+    git add $f
+  done
+fi
 
-git commit -a -m "RTC 24745148 - SIGCT - Memória de cálculo dos contratos 8663/2018, 8664/2018 e 8718/2023"
+git commit -a -m "$(cat README.md|head -n 1)"
 git push
 

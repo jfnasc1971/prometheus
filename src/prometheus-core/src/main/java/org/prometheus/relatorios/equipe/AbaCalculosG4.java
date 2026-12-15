@@ -5,6 +5,7 @@ import java.math.BigDecimal;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -392,19 +393,11 @@ public class AbaCalculosG4 extends Relatorio {
 							CellStylesEnum.NORMAL_ALIGN_CENTER);
 					addCell(row, 9, i.getDhGeracaoIndicadorEquipe(), CellStylesEnum.DATE_TIME);
 
+					ultimoVinculado = addCell(row, 10,
+							Objects.requireNonNull(i.getVrCalculoIndicador(), "Indicador vinculado sem valor calculado"),
+							CellStylesEnum.DECIMAL5);
 					if (primeiroVinculado == null) {
-						if (i.getVrCalculoIndicador().doubleValue() == 0.0) {
-							primeiroVinculado = addCell(row, 10, "N/A");
-						} else {
-							primeiroVinculado = addCell(row, 10, i.getVrCalculoIndicador(), CellStylesEnum.DECIMAL5);	
-						}
-						ultimoVinculado = primeiroVinculado;
-					} else {
-						if (i.getVrCalculoIndicador().doubleValue() == 0.0) {
-							ultimoVinculado = addCell(row, 10, "N/A");
-						} else {
-							ultimoVinculado = addCell(row, 10, i.getVrCalculoIndicador(), CellStylesEnum.DECIMAL5);	
-						}
+						primeiroVinculado = ultimoVinculado;
 					}
 
 				}

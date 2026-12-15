@@ -8,6 +8,7 @@ import org.apache.poi.xssf.usermodel.XSSFCell;
 import org.apache.poi.xssf.usermodel.XSSFRow;
 import org.prometheus.dto.IndicadorContratoDTO;
 import org.prometheus.enums.CellStylesEnum;
+import org.prometheus.enums.TipoAtendimentoEnum;
 import org.prometheus.relatorios.RelatorioContext;
 import org.prometheus.service.FaixaIndicadorService;
 import org.prometheus.service.IndicadorService;
@@ -105,8 +106,15 @@ public class IndicadorIEQDEP extends Indicador {
 		XSSFCell cellDesempenho = XSSFSheetUtils.addCell(row, 4, "N/A", CellStylesEnum.NORMAL_ALIGN_CENTER);
 
 		if ((formula != null && formula.length() > 1) && (pesos != null && pesos.length() > 1)) {
+			String soma = formula.substring(1);
+			String somaPesos = pesos.substring(1);
+			String formulaDesempenho = String.format("(%s)/(%s)", soma, somaPesos);
+			if (TipoAtendimentoEnum.ACIONAMENTO.SIGLA.equals(context.getEquipe().getIcTipoAtendimento())) {
+				formulaDesempenho = String.format("if(or((%s)=0,(%s)=0),\"N/A\",%s)",
+						soma, somaPesos, formulaDesempenho);
+			}
 			XSSFSheetUtils.setCellFormula(cellDesempenho,//
-					String.format("(%s)/(%s)", formula.substring(1), pesos.substring(1)), //
+					formulaDesempenho, //
 					CellStylesEnum.DECIMAL5);
 		}
 		
@@ -138,7 +146,12 @@ public class IndicadorIEQDEP extends Indicador {
 			}
 
 			if (qtFaixas > 0) {
-				XSSFSheetUtils.setCellFormula(cellFNSApurado, formula.toString().substring(1), CellStylesEnum.DECIMAL);
+				String formulaFNS = formula.toString().substring(1);
+				if (TipoAtendimentoEnum.ACIONAMENTO.SIGLA.equals(context.getEquipe().getIcTipoAtendimento())) {
+					formulaFNS = String.format("if(%s=\"N/A\",\"N/A\",%s)",
+							cellDesempenho.getReference(), formulaFNS);
+				}
+				XSSFSheetUtils.setCellFormula(cellFNSApurado, formulaFNS, CellStylesEnum.DECIMAL);
 			}
 		}
 

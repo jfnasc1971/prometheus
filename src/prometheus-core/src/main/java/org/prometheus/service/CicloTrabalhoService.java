@@ -242,6 +242,7 @@ public class CicloTrabalhoService {
 	private String getDML(boolean incluirSemServicoFns) {
 
 		StringBuilder sb = new StringBuilder();
+		String tipoJoinServico = incluirSemServicoFns ? "  left join " : "  inner join ";
 
 		sb.append("SELECT "); 
 		sb.append("  distinct ct.nu_equipe, "); 
@@ -314,11 +315,11 @@ public class CicloTrabalhoService {
 		sb.append("  INNER JOIN gct.gcttb010_contrato c ON c.nu_contrato = e.nu_contrato "); 
 		sb.append("  INNER JOIN gct.gcttb102_fatura f ON f.nu_fatura = ? "); 
 		sb.append("  INNER JOIN gct.gcttb088_ciclo_trabalho ct ON ct.nu_equipe = e.nu_equipe "); 
-		sb.append("  inner join gct.gcttb086_solicitacao_equipe se on ( "); 
+		sb.append(tipoJoinServico + "gct.gcttb086_solicitacao_equipe se on ( ");
 		sb.append("    se.nu_equipe = ct.nu_equipe "); 
 		sb.append("    and se.nu_ciclo_trabalho = ct.nu_ciclo_trabalho "); 
 		sb.append("  ) "); 
-		sb.append("  inner join gct.gcttb055_servico_contrato sc on ( "); 
+		sb.append(tipoJoinServico + "gct.gcttb055_servico_contrato sc on ( ");
 		sb.append("    sc.nu_tipo_servico = se.nu_tipo_servico "); 
 		sb.append("    and e.nu_contrato = sc.nu_contrato "); 
 		sb.append("  ) "); 

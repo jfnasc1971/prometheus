@@ -38,7 +38,7 @@ import org.prometheus.utils.Utils;
 public abstract class Relatorio {
 
     //public static final String PATH = System.getProperty("user.dir") + File.separator + "Demonstrativos";
-    public static final String PATH = "/projetos/prometheus/tests";    
+    public static final String PATH = "/projetos/prometheus/validacao/Demonstrativos";    
     
     public static final Integer DEFAULT_COLUMNS_WIDTH = 60;
     

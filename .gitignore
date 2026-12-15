@@ -27,7 +27,6 @@ out/
 *.class
 *.zip
 Demonstrativos/
-tests/
 
 # Python
 __pycache__/

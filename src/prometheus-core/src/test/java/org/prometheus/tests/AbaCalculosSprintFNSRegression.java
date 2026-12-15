@@ -14,6 +14,7 @@ import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.prometheus.enums.CellStylesEnum;
 import org.prometheus.relatorios.equipe.AbaCalculosSprint;
+import org.prometheus.service.CicloTrabalhoService;
 import org.prometheus.service.SolicitacaoService;
 import org.prometheus.utils.DatabaseService;
 
@@ -65,7 +66,27 @@ public class AbaCalculosSprintFNSRegression {
             }
         }
         verificarFalhaConsultaSolicitacoes();
+        verificarConsultaCiclos();
         System.out.println("Regressão de FNS: OK");
+    }
+
+    private static void verificarConsultaCiclos() throws Exception {
+        CicloTrabalhoService service = new CicloTrabalhoService();
+        Method metodo = CicloTrabalhoService.class.getDeclaredMethod("getDML", boolean.class);
+        metodo.setAccessible(true);
+        String sprint = (String) metodo.invoke(service, true);
+        String padrao = service.getDML();
+        String solicitacao = "join gct.gcttb086_solicitacao_equipe";
+        String servico = "join gct.gcttb055_servico_contrato";
+        String filtro = "sc.ic_servico_compoe_calculo_fns = 'S'";
+        if (!sprint.contains("left " + solicitacao) || !sprint.contains("left " + servico)
+                || sprint.contains(filtro)) {
+            throw new AssertionError("Consulta de sprint deve incluir ciclos sem solicitação ou serviço");
+        }
+        if (!padrao.contains("inner " + solicitacao) || !padrao.contains("inner " + servico)
+                || !padrao.contains(filtro)) {
+            throw new AssertionError("Consulta padrão deve preservar os filtros de serviço");
+        }
     }
 
     private static void verificarFalhaConsultaSolicitacoes() throws Exception {

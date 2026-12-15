@@ -40,4 +40,5 @@ if [ "$1" == commit ];then
 fi
 
 cp prometheus-core/target/prometheus.jar /projetos/lib/
+cp prometheus-core/target/prometheus.jar /projetos/caixa/sigct/sustentacao/Planilhas
 

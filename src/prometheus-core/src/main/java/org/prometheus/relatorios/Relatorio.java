@@ -1,6 +1,5 @@
 package org.prometheus.relatorios;
 
-import java.io.File;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Date;
@@ -38,8 +37,8 @@ import org.prometheus.utils.Utils;
 
 public abstract class Relatorio {
 
-    public static final String PATH = System.getProperty("user.dir") + File.separator + "Demonstrativos";
-    //public static final String PATH = "/projetos/memorias/tests/logs";    
+    //public static final String PATH = System.getProperty("user.dir") + File.separator + "Demonstrativos";
+    public static final String PATH = "/projetos/prometheus/tests";    
     
     public static final Integer DEFAULT_COLUMNS_WIDTH = 60;
     

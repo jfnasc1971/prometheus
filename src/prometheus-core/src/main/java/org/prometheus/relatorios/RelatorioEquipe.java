@@ -355,7 +355,7 @@ public class RelatorioEquipe extends Relatorio {
 		String dir = equipe.getNoContrato().trim().split(" ")[0] + "_" + //
 				equipe.getCoContrato().replaceAll("[ /]", "_") + //
 				File.separator + //
-				equipe.getNoTipoGrupo();
+				equipe.getNoTipoGrupo().trim().replaceAll(" ", "_");
 		
 		//dir="";
 		(new File(PATH + "/" + dir)).mkdirs();

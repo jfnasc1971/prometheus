@@ -1,8 +1,62 @@
-bin/
-target/
-.metadata
+# Eclipse
+.metadata/
 .classpath
 .project
 .settings/
+.factorypath
+.springBeans
+.recommenders/
+.ant-targets-build.xml
+
+# Other editors
+.idea/
+*.iml
+.history/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/tasks.json
+
+# Java and build output
+bin/
+target/
+build/
+out/
+.gradle/
+*.class
 *.zip
 Demonstrativos/
+tests/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.tox/
+.nox/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+dist/
+*.egg-info/
+
+# Local environment and temporary files
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.log
+!tests/**/*.log
+*.tmp
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
